@@ -4,59 +4,107 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#020617">
-  <meta name="description" content="Vickson Nah &mdash; IT Systems, Networking & Developer portfolio.">
-  <title>Vickson Nah | Mission Portfolio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Vickson Nah, Full Stack Development student at Republic Polytechnic: web apps, DevOps, AI automation and UI design.">
+  <title>Vickson Nah | Full-Stack Developer Portfolio</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vickson Nah">
+  <meta property="og:title" content="Vickson Nah | Full-Stack Developer Portfolio">
+  <meta property="og:description" content="Vickson Nah, Full Stack Development student at Republic Polytechnic: web apps, DevOps, AI automation and UI design.">
+  <meta property="og:image" content="https://vicksonwebportfolio.vercel.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="css/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="overflow-x-hidden">
+<body class="overflow-x-hidden page-home">
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="content">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <nav class="site-nav" aria-label="Main navigation">
-    <a class="nav-brand tech" href="#top" aria-label="Vickson Nah, home">VN<span aria-hidden="true">//</span></a>
-    <div class="nav-links">
-      <a href="#gate">Checkpoint</a>
-      <a href="#skills">Skills</a>
-      <a href="#experience">Experience</a>
-      <a href="#education">Education</a>
-      <a href="#community">Community</a>
-      <a href="#hangar">Projects</a>
-      <a href="#contact">Contact</a>
+    <a class="nav-brand" href="index.html" aria-label="Vickson Nah, home">
+      <img src="assets/logo.svg" alt="" width="36" height="36">
+      <span class="tech">Vickson<span class="brand-accent">Nah</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="sr-only">Menu</span><span aria-hidden="true"></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="about.html">About</a>
+      <div class="nav-dropdown">
+        <div class="dropdown-row">
+          <a href="portfolio.html">Portfolio</a>
+          <button class="dropdown-toggle" type="button" aria-expanded="false" aria-label="Show portfolio categories"><span aria-hidden="true">▾</span></button>
+        </div>
+        <div class="dropdown-menu">
+            <a href="portfolio.html">All work</a>
+            <a href="portfolio.html#web">Web Development</a>
+            <a href="portfolio.html#ai">AI &amp; Automation</a>
+            <a href="portfolio.html#devops">Cloud, DevOps &amp; QA</a>
+            <a href="portfolio.html#design">UI/UX &amp; Graphic Design</a>
+        </div>
+      </div>
+      <a href="contact.html">Contact</a>
     </div>
   </nav>
-  <header id="top" class="hero relative min-h-screen flex items-center overflow-hidden">
+  <header id="top" class="hero relative flex items-center overflow-hidden">
+    <div class="hero-scene" aria-hidden="true"><div class="hero-scene-image"></div></div>
     <div class="absolute inset-0 grid-bg opacity-20"></div>
-    <div class="relative mx-auto w-full max-w-7xl px-6 py-28">
+    <div class="relative mx-auto w-full max-w-7xl px-6 py-24">
       <div class="hero-copy max-w-3xl">
-        <p class="tech mb-5 text-xs tracking-[.38em] text-cyan-300">Welcome to my Web Portfolio!</p>
-        <h1 id="hero-title" class="glow text-5xl leading-none font-bold tracking-wide text-white sm:text-7xl lg:text-8xl">Vickson Nah<canvas id="title-pixels" aria-hidden="true"></canvas></h1>
-        <p class="hero-subtitle mt-3 text-xl text-slate-200 sm:text-2xl">IT Systems, Networking &amp; Full-Stack Developer</p>
-        <p class="mt-5 max-w-xl leading-7 text-slate-300">Building a strong foundation in systems, networks and development&mdash;one step at a time.</p>
-        <div class="hero-social mt-8 flex flex-wrap gap-3">
-          <a class="rounded-full border border-cyan-400/50 bg-cyan-400/10 px-5 py-2.5 text-sm text-cyan-100 hover:bg-cyan-400/20 social-link" href="https://github.com/VicksonnNah" target="_blank" rel="noreferrer">GitHub &#8599;</a>
-          <a class="rounded-full border border-violet-400/50 bg-violet-400/10 px-5 py-2.5 text-sm text-violet-100 hover:bg-violet-400/20 social-link" href="https://www.linkedin.com/in/vickson-nah-095666263" target="_blank" rel="noreferrer">LinkedIn &#8599;</a>
-          <a class="rounded-full border border-slate-500 px-5 py-2.5 text-sm social-link" href="mailto:iamvickson@gmail.com">Email me</a>
+        <p class="tech mb-5 text-xs tracking-[.38em] text-cyan-300">HELLO, I&rsquo;M</p>
+        <h1 id="hero-title" class="glow font-bold tracking-wide text-white"><span class="hero-name">Vickson Nah</span><canvas id="title-pixels" aria-hidden="true"></canvas></h1>
+        <p class="hero-subtitle mt-3 text-xl text-slate-200 sm:text-2xl">Full-Stack Developer &middot; DevOps &middot; IT Systems</p>
+        <p class="mt-5 max-w-xl leading-7 text-slate-300">I&rsquo;m a Diploma in IT student at Republic Polytechnic, majoring in Full Stack Development. I build web apps, automate how they are tested and deployed, and design interfaces people enjoy using. Open to internships.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="portfolio.html" class="cta-primary tech">View my work <span aria-hidden="true">&rarr;</span></a>
+          <a href="contact.html" class="cta-secondary tech">Get in touch</a>
+        </div>
+        <div class="hero-social mt-6 flex flex-wrap gap-3">
+          <a class="rounded-full border px-5 py-2.5 text-sm social-link" href="https://github.com/VicksonnNah" target="_blank" rel="noreferrer">GitHub &#8599;</a>
+          <a class="rounded-full border px-5 py-2.5 text-sm social-link" href="https://www.linkedin.com/in/vickson-nah-095666263" target="_blank" rel="noreferrer">LinkedIn &#8599;</a>
           <a class="rounded-full border px-5 py-2.5 text-sm social-link resume-download" href="assets/resume.pdf" download="Vickson_Nah_Resume.pdf">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M10 2.5v10m0 0 4-4m-4 4-4-4M3 14.5v2h14v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Download Resume
+            Download Résumé
           </a>
         </div>
-        <a href="#gate" class="mt-12 inline-flex items-center gap-3 rounded-md bg-cyan-300 px-7 py-4 tech text-xs font-bold tracking-[.18em] text-slate-950 shadow-[0_0_30px_#22d3ee66] transition hover:bg-cyan-200">Start! <span class="text-lg">&darr;</span></a>
       </div>
-      <div class="absolute bottom-10 right-8 hidden text-right tech text-[10px] leading-6 tracking-[.2em] text-slate-400 md:block">SECTOR 01 / EARTH<br><span class="text-cyan-300">SYSTEMS &bull; NETWORKS &bull; PEOPLE</span></div>
+      <div class="absolute bottom-10 right-8 hidden text-right tech text-[10px] leading-6 tracking-[.2em] text-slate-400 md:block">SECTOR 01 / SINGAPORE<br><span class="text-cyan-300">BUILD &bull; SHIP &bull; DESIGN</span></div>
     </div>
   </header>
 
   <main id="main-content">
+    <section class="section-pad" aria-labelledby="what-title">
+      <div class="mx-auto max-w-6xl">
+        <p class="tech section-kicker">WHAT I DO</p><h2 id="what-title" class="section-title">Build. Automate. Ship. Design.</h2>
+        <div class="what-grid">
+          <a class="panel what-card cat-web" href="portfolio.html#web"><span class="what-count" data-category-count="web"></span><h3>Build web apps</h3><p>Full-stack apps with JavaScript, React, Node.js and SQL, from login systems to live API dashboards.</p><span class="project-read-more">Web development →</span></a>
+          <a class="panel what-card cat-ai" href="portfolio.html#ai"><span class="what-count" data-category-count="ai"></span><h3>Automate with AI</h3><p>Chatbots and AI workflows that collect information and connect it to real back ends.</p><span class="project-read-more">AI &amp; automation →</span></a>
+          <a class="panel what-card cat-devops" href="portfolio.html#devops"><span class="what-count" data-category-count="devops"></span><h3>Ship with DevOps &amp; QA</h3><p>Containers, CI/CD pipelines and automated tests so every change is checked and deployed the same way.</p><span class="project-read-more">Cloud, DevOps &amp; QA →</span></a>
+          <a class="panel what-card cat-design" href="portfolio.html#design"><span class="what-count" data-category-count="design"></span><h3>Design interfaces</h3><p>Branding, web layouts and social media artwork, grounded in design principles and user needs.</p><span class="project-read-more">UI/UX &amp; design →</span></a>
+        </div>
+      </div>
+    </section>
 
+    <section id="featured" class="section-pad" aria-labelledby="featured-title">
+      <div class="mx-auto max-w-6xl">
+        <p class="tech section-kicker">REPOSITORY DOCK</p><h2 id="featured-title" class="section-title">Featured Projects</h2>
+        <p class="section-intro">A selection of my strongest work. Open a project to see the full case study.</p>
+        <div class="carousel panel" id="project-carousel" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0">
+          <button class="carousel-control carousel-prev" type="button" aria-label="Previous project">&lt;</button>
+          <div class="carousel-viewport"><div id="repos" class="carousel-track" aria-live="polite"></div></div>
+          <button class="carousel-control carousel-next" type="button" aria-label="Next project">&gt;</button>
+          <div id="carousel-dots" class="carousel-dots"></div>
+        </div>
+      </div>
+    </section>
 
-    <section id="gate" class="section-pad">
+    <section id="gate" class="section-pad" aria-labelledby="gate-title">
       <div class="mx-auto max-w-5xl">
-        <div class="mb-8 text-center"><p class="tech section-kicker">SECURITY CHECKPOINT</p><h2 class="section-title">Interactive Checkpoint</h2><p class="section-intro">Play the target practice game if you like. The portfolio continues below.</p><span class="mt-4 inline-block text-sm font-medium text-cyan-200">(Optional)</span></div>
+        <div class="mb-8 text-center"><p class="tech section-kicker">BONUS LEVEL</p><h2 id="gate-title" class="section-title">Take a Break: Target Practice</h2><p class="section-intro">A small canvas game I built in JavaScript. Defeat the GateKeeper to unlock the portfolio. (Optional)</p></div>
         <div class="panel game-shell overflow-hidden rounded-2xl p-3 sm:p-5">
           <div class="mb-3 flex items-center justify-between px-2 text-xs"><span class="tech tracking-widest text-cyan-300">TARGET // <span id="game-status">ACTIVE</span></span><span class="text-slate-400">HULL <b id="hull" class="text-cyan-300">&#x2665; &#x2665; &#x2665;</b></span></div>
           <canvas id="game" class="block w-full rounded-xl border border-slate-700/70" height="420" aria-label="Space invader game canvas"></canvas>
@@ -65,46 +113,24 @@
         </div>
       </div>
     </section>
-    <div id="portfolio">
-    <section id="skills" class="section-pad">
-      <div class="mx-auto max-w-6xl">
-        <p class="tech section-kicker">LOADOUT / 01</p><h2 class="section-title">Core Skills</h2>
-        <p class="section-intro">Technical expertise, interpersonal strengths, and operational skills</p>
-        <div class="skill-groups">
-          <article class="panel skill-group"><h3>Technical &amp; Full Stack Development</h3><div class="skill-badges"><span>Front-End: HTML5, CSS3, JavaScript, TypeScript</span><span>UI/UX Design &amp; Prototyping</span><span>Back-End: Python</span><span>SQL &amp; Database Systems</span><span>Software Application Development</span></div></article>
-          <article class="panel skill-group"><h3>Cloud, Systems &amp; Quality Assurance</h3><div class="skill-badges"><span>Linux</span><span>Cloud Application Development</span><span>Operating Systems &amp; Networking</span><span>DevOps Essentials</span><span>Software Testing &amp; QA</span><span>IT Security &amp; Management</span><span>AI Essentials &amp; Prompt Engineering</span><span>Data Analytics</span></div></article>
-          <article class="panel skill-group"><h3>Professional &amp; Interpersonal Skills</h3><div class="skill-badges"><span>Problem-Solving &amp; Root-Cause Analysis</span><span>Technical Agility &amp; Adaptive Learning</span><span>Effective Communication &amp; Customer Service</span><span>Empathy &amp; Inclusive Training (Volunteering)</span><span>Patience &amp; Rapport Building</span></div></article>
-          <article class="panel skill-group"><h3>Operational &amp; Administrative Strengths</h3><div class="skill-badges"><span>Time Management &amp; Multitasking under Pressure</span><span>Quality Control &amp; High-Accuracy Fulfillment</span><span>Task Coordination &amp; Attention to Detail</span><span>Record Keeping &amp; Administrative Support</span></div></article>
-        </div>
+
+    <section class="px-5 pb-24">
+      <div class="mx-auto max-w-5xl panel cta-band rounded-2xl">
+        <div><p class="tech section-kicker">OPEN CHANNEL</p><h2 class="section-title">Let&rsquo;s work together</h2><p class="section-intro">Looking for an intern or a teammate? I&rsquo;d love to hear from you.</p></div>
+        <a href="contact.html" class="cta-primary tech">Contact me <span aria-hidden="true">&rarr;</span></a>
       </div>
     </section>
-    <section id="experience" class="px-5 py-16"><div class="mx-auto max-w-6xl"><p class="tech text-xs tracking-[.3em] text-violet-300">FIELD RECORD / 02</p><h2 class="mt-2 text-3xl font-semibold">Work Experience</h2><p class="mt-3 text-slate-400">Career history and key accomplishments</p><div class="timeline relative mt-8 space-y-6">
-        <article class="quest panel card rounded-xl p-6"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="tech text-xs tracking-widest text-cyan-300 mission-tag">PRIMARY MISSION</p><h3 class="mt-2 text-lg text-white">L1 Technical Support &middot; Alphaeus</h3><p class="mt-1 text-sm text-slate-400">Changi Business District</p></div><span class="rounded-full bg-cyan-400/10 px-3 py-1 text-xs text-cyan-200">Nov 2023 &ndash; Jul 2024</span></div><ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Identified and resolved a recurring root-cause issue affecting Microsoft account inquiries and escalations.</li><li>Developed and validated a troubleshooting protocol through iterative testing, improving first-call resolution.</li><li>Diagnosed complex user account issues and gave clear, actionable solutions under performance KPIs.</li></ul></article>
-        <article class="quest panel card rounded-xl p-6"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="tech text-xs tracking-widest text-violet-300 mission-tag">SUPPLY RUN</p><h3 class="mt-2 text-lg text-white">Online Grocery Picker &middot; NTUC FairPrice</h3><p class="mt-1 text-sm text-slate-400">Singapore</p></div><span class="rounded-full bg-violet-400/10 px-3 py-1 text-xs text-violet-200">Jul 2022 &ndash; Aug 2022</span></div><ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Fulfilled high-volume e-commerce orders with accurate item selection and secure packing.</li><li>Maintained quality control across diverse inventory to help reduce order discrepancies and returns.</li></ul></article>
-        <article class="quest panel card rounded-xl p-6"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="tech text-xs tracking-widest text-emerald-300 mission-tag">SERVICE MISSION</p><h3 class="mt-2 text-lg text-white">Waiter &middot; Sushi Express Group Pte. Ltd.</h3><p class="mt-1 text-sm text-slate-400">Singapore</p></div><span class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs text-emerald-200">Jul 2020 &ndash; Aug 2020</span></div><ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Managed guest flow and service in a high-pressure outlet with peak-hour waits around 60 minutes.</li><li>Balanced multitasking and efficiency to maintain table turnover and customer service.</li><li>Handled opening and closing procedures and maintained health and safety standards on the dining floor.</li></ul></article>
-      </div></div></section>
-    <section id="education" class="px-5 py-16"><div class="mx-auto max-w-6xl"><p class="tech text-xs tracking-[.3em] text-cyan-300">TRAINING BAY / 03</p><h2 class="mt-2 text-3xl font-semibold">Education &amp; Qualifications</h2><p class="mt-3 text-slate-400">Academic background and formal training</p><div class="mt-8 grid gap-4 md:grid-cols-3"><article class="panel card rounded-xl p-6"><span class="tech text-xs text-cyan-300">2025 &mdash; 2028</span><h3 class="mt-4 text-base text-white">Diploma in Information Technology</h3><p class="mt-2 text-sm text-slate-400">Republic Polytechnic</p><p class="mt-3 text-xs text-slate-500">Major: Full Stack Development</p><span class="gpa-badge mt-4 inline-flex rounded-full px-3 py-1.5 text-xs font-semibold">cGPA: 3.5</span></article><article class="panel card rounded-xl p-6"><span class="tech text-xs text-violet-300">2022 &mdash; 2024</span><h3 class="mt-4 text-base text-white">Higher Nitec</h3><p class="mt-2 text-sm text-slate-400">Institute of Technical Education</p><p class="mt-3 text-xs text-slate-500">IT Systems and Network &middot; GPA 3.3</p></article><article class="panel card rounded-xl p-6"><span class="tech text-xs text-emerald-300">2018 &mdash; 2021</span><h3 class="mt-4 text-base text-white">GCE N Levels</h3><p class="mt-2 text-sm text-slate-400">Fajar Secondary School</p></article></div></div></section>
-    <section id="community" class="px-5 py-16"><div class="mx-auto max-w-6xl"><p class="tech text-xs tracking-[.3em] text-violet-300">COMMUNITY IMPACT / 04</p><h2 class="mt-2 text-3xl font-semibold">Community &amp; Leadership</h2><p class="mt-3 text-slate-400">Volunteer work and mentoring initiatives</p><article class="panel card mt-8 rounded-xl p-6 sm:p-8"><div class="flex flex-wrap justify-between gap-4"><div><h3 class="text-lg text-white">Basketball Coach / Trainer</h3><p class="mt-2 text-sm text-slate-400">Inclusive coaching program</p></div><span class="h-fit rounded-full bg-violet-400/10 px-3 py-1 text-xs text-violet-200">Jun 2025 &ndash; Aug 2025</span></div><ul class="mt-5 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Facilitated basketball training for seniors with intellectual disabilities, supporting individual progress and motor skill development.</li><li>Adapted instruction to different learning styles so participants could understand and perform new movements.</li><li>Helped participants improve coordination and skill mastery over the three-month program.</li><li>Built a safe, encouraging environment through patience, empathy and rapport.</li></ul></article></div></section>
-    <section id="hangar" class="section-pad">
-      <div class="mx-auto max-w-6xl">
-        <p class="tech section-kicker">REPOSITORY DOCK / 01</p><h2 class="section-title">Featured Projects</h2>
-        <p class="section-intro">Public GitHub repositories and technical work</p>
-        <div class="carousel panel" id="project-carousel" aria-roledescription="carousel" aria-label="GitHub projects" tabindex="0">
-          <button class="carousel-control carousel-prev" type="button" aria-label="Previous project">&lt;</button>
-          <div class="carousel-viewport"><div id="repos" class="carousel-track" aria-live="polite">
-            <article class="project-slide panel slide-active" role="group" aria-roledescription="slide" aria-label="1 of 1"><p class="tech project-language">GITHUB PROFILE</p><h3>Explore my repositories</h3><p>Visit my GitHub profile to browse current projects and code.</p><div class="project-tags"><span>Python</span><span>HTML</span><span>Networking</span></div><a class="project-link" href="https://github.com/VicksonnNah" target="_blank" rel="noreferrer">Open GitHub <span aria-hidden="true">&#8599;</span></a></article>
-          </div></div>
-          <button class="carousel-control carousel-next" type="button" aria-label="Next project">&gt;</button>
-          <div id="carousel-dots" class="carousel-dots" role="tablist" aria-label="Choose a project"></div>
-        </div>
-        <p class="carousel-hint">Hover to pause &middot; swipe or use the cockpit controls</p>
-      </div>
-    </section>
-    <section id="contact" class="px-5 py-20"><div class="mx-auto max-w-5xl panel rounded-2xl p-7 sm:p-10"><p class="tech text-xs tracking-[.3em] text-cyan-300">OPEN CHANNEL / 05</p><h2 class="mt-3 text-3xl font-semibold">Get In Touch</h2><p class="mt-3 text-slate-400">Contact details and professional profiles</p><div class="mt-8 grid gap-4 sm:grid-cols-2"><div class="rounded-lg border border-slate-700 bg-slate-900/60 p-4"><p class="text-xs uppercase tracking-widest text-slate-500">Email</p><div class="mt-2 flex items-center justify-between gap-2"><a class="break-all text-cyan-200 hover:underline" href="mailto:iamvickson@gmail.com">iamvickson@gmail.com</a><button class="copy shrink-0 rounded border border-slate-600 px-3 py-1.5 text-xs hover:border-cyan-300" data-copy="iamvickson@gmail.com">Copy</button></div></div><div class="rounded-lg border border-slate-700 bg-slate-900/60 p-4"><p class="text-xs uppercase tracking-widest text-slate-500">Phone</p><div class="mt-2 flex items-center justify-between"><a class="text-cyan-200 hover:underline" href="tel:+6581261172">+65 8126 1172</a><button class="copy rounded border border-slate-600 px-3 py-1.5 text-xs hover:border-cyan-300" data-copy="81261172">Copy</button></div></div></div><div class="mt-5 flex flex-wrap gap-3"><a href="https://github.com/VicksonnNah" target="_blank" rel="noreferrer" class="text-sm text-slate-300 hover:text-cyan-200">GitHub &#8599;</a><a href="https://www.linkedin.com/in/vickson-nah-095666263" target="_blank" rel="noreferrer" class="text-sm text-slate-300 hover:text-cyan-200">LinkedIn &#8599;</a></div><p id="copy-status" class="mt-3 min-h-5 text-xs text-cyan-300" aria-live="polite"></p></div></section>
-    </div>
   </main>
-  <footer class="border-t border-slate-800 px-5 py-7 text-center text-xs text-slate-500"><span class="tech tracking-[.18em]">VICKSON NAH</span> &middot; Portfolio &middot; <span id="year"></span></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="nav-brand" href="index.html" aria-label="Vickson Nah, home"><img src="assets/logo.svg" alt="" width="28" height="28"><span class="tech">Vickson<span class="brand-accent">Nah</span></span></a>
+      <nav aria-label="Footer"><a href="index.html">Home</a><a href="about.html">About</a><a href="portfolio.html">Portfolio</a><a href="contact.html">Contact</a></nav>
+      <div class="footer-social"><a href="https://github.com/VicksonnNah" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://www.linkedin.com/in/vickson-nah-095666263" target="_blank" rel="noreferrer">LinkedIn ↗</a><a href="mailto:iamvickson@gmail.com">Email</a></div>
+    </div>
+    <p class="footer-copy">&copy; <span id="year"></span> Vickson Nah &middot; Full Stack Development, Republic Polytechnic</p>
+  </footer>
 </div>
+<script src="js/projects.js" defer></script>
 <script src="js/game.js" defer></script>
 <script src="js/main.js" defer></script>
 </body>

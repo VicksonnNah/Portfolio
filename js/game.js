@@ -18,7 +18,7 @@
     ctx.textAlign='center';ctx.fillStyle='#e9d5ff';ctx.font='bold 23px Orbitron, sans-serif';ctx.fillText('GateKeeper Defeated!',W/2,y+39);
     ctx.fillStyle='#67e8f9';ctx.font='600 14px Orbitron, sans-serif';ctx.fillText('Experience Unlocked',W/2,y+66);
     ctx.fillStyle='#a5f3fc';ctx.font='bold 21px sans-serif';ctx.fillText('↓',W/2,y+91+(hover?5:0));
-    ctx.font='12px Orbitron, sans-serif';ctx.fillText('Scroll Down to View Mission Logs',W/2,y+115);ctx.restore();
+    ctx.font='12px Orbitron, sans-serif';ctx.fillText('Click here to explore my work',W/2,y+115);ctx.restore();
   }
   function loop(){
     requestAnimationFrame(loop);frame++;ctx.clearRect(0,0,W,H);ctx.fillStyle='#020617';ctx.fillRect(0,0,W,H);
@@ -33,8 +33,10 @@
     for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy*=.98;p.life--;ctx.globalAlpha=Math.max(0,p.life/60);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=12;ctx.fillRect(p.x,p.y,p.r,p.r)}ctx.globalAlpha=1;ctx.shadowBlur=0;particles=particles.filter(p=>p.life>0);
     if(won)drawVictory();else if(dead){ctx.fillStyle='#020617aa';ctx.fillRect(0,H/2-28,W,56);ctx.fillStyle='#fda4af';ctx.font='bold 19px Orbitron';ctx.textAlign='center';ctx.fillText('SHIP DISABLED - RETRY',W/2,H/2+7)}
   }loop();
-  c.addEventListener('click',e=>{if(!won||frame-victoryFrame<45)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(x>115&&x<W-115&&y>H/2-66&&y<H/2+66)document.getElementById('skills').scrollIntoView({ behavior: 'smooth', block: 'start' })});
-  addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});addEventListener('keyup',e=>keys[e.key]=false);
+  c.addEventListener('click',e=>{if(!won||frame-victoryFrame<45)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;if(x>115&&x<W-115&&y>H/2-66&&y<H/2+66)location.href='portfolio.html'});
+  let inView=false;new IntersectionObserver(([en])=>{inView=en.intersectionRatio>.5;if(!inView)keys={}},{threshold:[0,.5,1]}).observe(c);
+  const typing=t=>t&&t.closest&&t.closest('input,textarea,select,button,a,[contenteditable]');
+  addEventListener('keydown',e=>{if(!inView||typing(e.target))return;if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true});addEventListener('keyup',e=>keys[e.key]=false);
   function movePointer(e){const r=c.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width*W}c.addEventListener('pointermove',movePointer);c.addEventListener('pointerleave',()=>pointerX=null);c.addEventListener('pointerdown',e=>{movePointer(e);keys[' ']=true});c.addEventListener('pointerup',()=>keys[' ']=false);
   function hold(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}hold('leftTouch','ArrowLeft');hold('rightTouch','ArrowRight');hold('fireTouch',' ');
 })();
