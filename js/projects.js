@@ -339,12 +339,10 @@ window.PORTFOLIO_PROJECTS = [
     gallery: [
       { src: 'assets/projects/greengov-banner.jpg', caption: 'Digital banner: “Singapore’s Green Economy”.' },
       { src: 'assets/projects/greengov-grid.jpg', caption: 'Nine-post Instagram grid that reads as one image.' },
-      { src: 'assets/projects/greengov-sketch.jpg', caption: 'Hand sketch of the banner layout.' },
     ],
     problem: 'Young people scrolling social media rarely stop for government campaigns. The designs had to catch attention quickly and point people to green job opportunities.',
     overview: 'A social media campaign for “GreenGov SG” made of a digital banner and an Instagram grid, using a deep green, white and mint palette with Inter Bold type.',
     approach: [
-      'Sketched the Instagram grid and banner on paper first.',
       'Set up a mood board with the palette #0B5345, #FFFFFF, #59E58F and #D1F2EB.',
       'Banner: used hierarchy (largest title first), contrast on the call to action, white space and aligned cards.',
       'Grid: used a pointing figure to lead the eye to the GreenGov logo, and a clockwise flow across the nine posts (Gestalt continuation).',
