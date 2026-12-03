@@ -1,0 +1,38 @@
+/* =========================================================================
+   Motion layer: scroll reveals, parallax, cursor glow, page transitions,
+   hero entrance and asteroid styles. Everything here is progressive
+   enhancement: without JavaScript (no .js-motion on <html>) or with
+   prefers-reduced-motion, content is shown as normal.
+   ========================================================================= */
+:root {
+  --motion-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Until motion.js has tagged the elements to reveal, keep the page content
+   hidden for a moment so nothing flashes visible and then hides again.
+   The inline script in <head> lifts this after 2.5 s if motion.js fails. */
+.js-motion:not(.motion-ready) main,
+.js-motion:not(.motion-ready) .site-footer { opacity: 0; }
+
+/* ---- 1. Scroll reveals ------------------------------------------------- */
+/* `translate` is used rather than `transform`, so reveals never fight the
+   existing hover lifts that use transform. */
+.js-motion [data-reveal] {
+  opacity: 0;
+  translate: 0 28px;
+}
+.js-motion [data-reveal].is-revealing {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity .7s ease-out, translate .9s var(--motion-ease), filter .8s ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+/* The slight de-blur costs more to paint, so desktop only. */
+@media (pointer: fine) and (min-width: 761px) {
+  .js-motion [data-reveal] { filter: blur(6px); }
+  .js-motion [data-reveal].is-revealing { filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-motion [data-reveal] { opacity: 1; translate: none; filter: none; }
+}
