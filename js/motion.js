@@ -1,5 +1,5 @@
-// Motion layer: scroll reveals, starfield depth, hero parallax, comet cursor
-// and the hero entrance. Loaded after main.js, so content that main.js
+// Motion layer: scroll reveals, starfield depth, hero parallax and the comet
+// cursor (the hero intro itself is js/hero/hero.js). Loaded after main.js, so content that main.js
 // renders (portfolio sections, case study, project marquee) already exists here.
 (() => {
   const root = document.documentElement;
@@ -174,50 +174,23 @@
   setupStarfield();
 
   // -------------------------------------------------------------------------
-  // 2b. Hero depth layers: space image (far), a hero star layer (middle) and
-  // the text (near). They move at different rates with the mouse and with
-  // scroll. This replaces the old hero tilt in main.js.
+  // 2b. Hero depth layers: the 3D stage (far) sinks a little as you scroll,
+  // and the two text groups (near) drift against the mouse. The 3D camera's
+  // own mouse parallax is in js/hero/hero.js.
   // -------------------------------------------------------------------------
   function setupHeroParallax() {
     const hero = document.querySelector('.hero');
-    const image = hero?.querySelector('.hero-scene-image');
-    const copy = hero?.querySelector('.hero-copy');
-    if (!hero || !image || !copy) return;
-
-    // Middle layer: a static star canvas, drawn once per resize and moved
-    // only with transforms.
-    const starLayer = document.createElement('canvas');
-    starLayer.className = 'hero-stars';
-    starLayer.setAttribute('aria-hidden', 'true');
-    hero.querySelector('.grid-bg')?.before(starLayer);
-    const starContext = starLayer.getContext('2d');
-    function drawHeroStars() {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = starLayer.offsetWidth;
-      const height = starLayer.offsetHeight;
-      starLayer.width = Math.round(width * ratio);
-      starLayer.height = Math.round(height * ratio);
-      starContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.min(140, Math.floor(width * height / 9000));
-      for (let i = 0; i < count; i++) {
-        const radius = Math.random() < 0.12 ? 1.3 + Math.random() * 0.6 : 0.4 + Math.random() * 0.7;
-        starContext.globalAlpha = 0.35 + Math.random() * 0.55;
-        starContext.fillStyle = Math.random() < 0.25 ? '#c4b5fd' : '#cffafe';
-        starContext.beginPath();
-        starContext.arc(Math.random() * width, Math.random() * height, radius, 0, Math.PI * 2);
-        starContext.fill();
-      }
-    }
-    drawHeroStars();
-    window.addEventListener('resize', drawHeroStars);
-    if (reduceMotion) return;
+    const stage = hero?.querySelector('.hero-stage');
+    const groups = hero ? [...hero.querySelectorAll('.hero-group')] : [];
+    if (!hero || !stage || !groups.length || reduceMotion) return;
 
     // Depth factors: how far each layer moves (px) for the mouse, and what
-    // share of the scroll it follows.
+    // share of the scroll it follows. The stage only sinks on wide screens:
+    // on narrow ones the hands sit above the text and must stay clear of it.
+    const wide = window.matchMedia('(min-width: 1180px)');
     const layers = [
-      { el: image, mouse: 14, scroll: 0.35, scale: 1.08 },
-      { el: starLayer, mouse: 26, scroll: 0.18, scale: 1.06 },
-      { el: copy, mouse: -18, scroll: -0.12, scale: 1, tilt: true },
+      { el: stage, mouse: 0, scroll: () => (wide.matches ? 0.22 : 0) },
+      ...groups.map((el) => ({ el, mouse: -9, scroll: () => -0.08, tilt: true })),
     ];
     let mx = 0;
     let my = 0;
@@ -236,9 +209,9 @@
       const scroll = Math.max(0, Math.min(input.scrollY, bounds.height));
       for (const layer of layers) {
         const x = mx * layer.mouse;
-        const y = my * layer.mouse * 0.6 + scroll * layer.scroll;
-        const tilt = layer.tilt ? ` perspective(900px) rotateY(${(mx * 5).toFixed(2)}deg) rotateX(${(my * -4).toFixed(2)}deg)` : '';
-        layer.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${tilt} scale(${layer.scale})`;
+        const y = my * layer.mouse * 0.6 + scroll * layer.scroll();
+        const tilt = layer.tilt ? ` perspective(900px) rotateY(${(mx * 3).toFixed(2)}deg) rotateX(${(my * -2.5).toFixed(2)}deg)` : '';
+        layer.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)${tilt}`;
       }
       // Keep animating while the values are still settling.
       const settling = Math.abs(mx - targetX) > 0.001 || Math.abs(my - targetY) > 0.001;

@@ -1,0 +1,189 @@
+/* =========================================================================
+   Home hero: the Earth scene, the two hands and the text either side.
+   js/hero/hero.js runs the intro; without JavaScript everything here is
+   simply visible, over a still of the settled scene.
+
+   Layout
+   - 1180px and up: three columns. Left group | the hands | right group.
+   - 768-1179px: the hands across the top, the two groups side by side below.
+   - Under 768px: the hands, then the left group, then the right group.
+   The hands are drawn by the canvas into .hero-hands, so they always sit in
+   that box and never under the text.
+   ========================================================================= */
+.hero {
+  --hud-ink: rgb(165 243 252 / 72%);
+  --hud-line: rgb(103 232 249 / 38%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  /* The nav sits above the hero (not over it): fill the rest of the screen. */
+  min-height: max(600px, calc(100svh - 4.25rem));
+  overflow: hidden;
+  background: #020617;
+}
+
+/* ---- Stage: poster, canvas or video, all full-bleed --------------------- */
+.hero-stage { position: absolute; z-index: 0; inset: 0; pointer-events: none; background: #020617; }
+.hero-stage picture, .hero-poster, .hero-stage canvas, .hero-video {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+}
+.hero-poster, .hero-video { object-fit: cover; object-position: 50% 100%; }
+.hero-stage canvas { opacity: 0; transition: opacity .9s ease; }
+.hero-stage canvas.is-live { opacity: 1; }
+/* Soft vignette so the corners and the text columns stay calm. */
+.hero-stage::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 55%, rgb(2 6 23 / 55%) 100%);
+}
+
+/* ---- Layout ------------------------------------------------------------- */
+.hero-inner {
+  position: relative; z-index: 2; display: flex; flex: 1;
+  max-width: 90rem;
+  padding-top: 3.5rem;
+  padding-bottom: clamp(4rem, 14vh, 9rem); /* room for the planet's limb */
+}
+.hero-copy {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2.25rem);
+}
+.hero-hands { position: relative; align-self: stretch; min-height: 280px; pointer-events: none; }
+.hero-group { position: relative; z-index: 1; }
+.hero-right { justify-self: end; max-width: 27rem; }
+.hero-right > p:first-child { margin-top: 0; }
+.hero-right .mt-8 { margin-top: 1.6rem; }
+.hero-right .hero-social { margin-top: 1rem; }
+.hero-left .tech.mb-5 { margin-bottom: 1rem; }
+
+/* Name sized to its column; one line, as the asteroid game expects. */
+.hero h1 { font-size: clamp(2.4rem, 4.25vw, 4.4rem); }
+.hero-subtitle { font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.45; text-wrap: balance; }
+
+/* Readability: a soft dark pool behind each group, no hard box. */
+.hero-group::before {
+  content: ''; position: absolute; z-index: -1; inset: -3rem -3.5rem; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgb(2 6 23 / 72%) 0%, rgb(2 6 23 / 45%) 45%, transparent 72%);
+}
+
+/* ---- HUD: thin brackets and small monospace telemetry --------------------- */
+.hero-hud {
+  position: absolute; z-index: 1; inset: 1.1rem; pointer-events: none;
+  color: var(--hud-ink);
+  font: 500 10px/1.75 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .16em; text-transform: uppercase;
+}
+.hud-bracket { position: absolute; width: 22px; height: 22px; border: 1px solid var(--hud-line); }
+.hud-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; transform-origin: 0 0; }
+.hud-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; transform-origin: 100% 0; }
+.hud-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; transform-origin: 0 100%; }
+.hud-br { bottom: 0; right: 0; border-left: 0; border-top: 0; transform-origin: 100% 100%; }
+.hud-block { position: absolute; top: .7rem; }
+.hud-top-left { left: 1.6rem; }
+.hud-top-right { right: 1.6rem; text-align: right; }
+.hud-line { margin: 0; white-space: nowrap; }
+.hud-line [data-utc] { color: #ecfeff; font-variant-numeric: tabular-nums; }
+.hud-scale span {
+  display: inline-block; width: 120px; height: 7px; vertical-align: middle;
+  background:
+    linear-gradient(var(--hud-line), var(--hud-line)) 0 100% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--hud-line) 0 1px, transparent 1px 12px) 0 100% / 100% 4px no-repeat,
+    repeating-linear-gradient(90deg, var(--hud-line) 0 1px, transparent 1px 60px) 0 100% / 100% 7px no-repeat;
+}
+
+/* Credit for the Earth maps: small, but real text for screen readers too. */
+.hero-credit {
+  position: absolute; z-index: 2; left: 2.7rem; bottom: 1.9rem; margin: 0;
+  color: rgb(148 163 184 / 85%);
+  font: 500 10px/1.4 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+
+/* A thin reticle where the fingertips meet. */
+.hero-reticle {
+  position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px;
+  border: 1px solid rgb(165 243 252 / 22%); border-radius: 50%;
+}
+.hero-reticle::before, .hero-reticle::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  background: rgb(165 243 252 / 32%);
+}
+.hero-reticle::before { width: 108px; height: 1px; margin-left: -54px;
+  -webkit-mask: linear-gradient(90deg, #000 0 26%, transparent 26% 74%, #000 74%);
+  mask: linear-gradient(90deg, #000 0 26%, transparent 26% 74%, #000 74%); }
+.hero-reticle::after { width: 1px; height: 108px; margin-top: -54px;
+  -webkit-mask: linear-gradient(#000 0 26%, transparent 26% 74%, #000 74%);
+  mask: linear-gradient(#000 0 26%, transparent 26% 74%, #000 74%); }
+
+/* ---- Skip button (only while the intro plays) ---------------------------- */
+.hero-skip {
+  position: absolute; z-index: 4; right: 2.6rem; bottom: 4.6rem; display: none;
+  padding: .55rem .95rem; border: 1px solid rgb(103 232 249 / 45%); border-radius: 999px;
+  color: #cffafe; background: rgb(2 6 23 / 55%); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+  cursor: pointer; transition: border-color .2s, background-color .2s;
+}
+.hero-skip:hover, .hero-skip:focus-visible { border-color: #67e8f9; background: rgb(8 51 68 / 70%); }
+.hero-intro .hero-skip { display: inline-flex; gap: .45rem; align-items: center; }
+
+/* ---- Intro states ----------------------------------------------------------
+   html.hero-intro: set in <head> when the intro will play. Text, HUD and the
+   poster wait (GSAP brings them in); the stage stays dark until the scene
+   fades up. Text is only hidden when this class is present, so without
+   JavaScript it is always visible. */
+.hero-intro .hero-group > *,
+.hero-intro .hud-bracket,
+.hero-intro .hud-line,
+.hero-intro .hero-reticle,
+.hero-intro .hero-credit { opacity: 0; }
+.hero-intro .hero-poster { opacity: 0; }
+html.hero-intro .hero h1 { transition: none; animation: none; }
+
+/* Fallback slide-in (CSS only): used when the scene or GSAP can't run, or
+   with the intro video. Same directions, timing and ease as the GSAP one. */
+@keyframes heroFromLeft { from { opacity: 0; transform: translateX(-72px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes heroFromRight { from { opacity: 0; transform: translateX(72px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.hero-text-css .hero-left > * { animation: heroFromLeft 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+.hero-text-css .hero-right > * { animation: heroFromRight 1.1s cubic-bezier(.16, 1, .3, 1) both; }
+.hero-text-css .hero-group > :nth-child(2) { animation-delay: .08s; }
+.hero-text-css .hero-group > :nth-child(3) { animation-delay: .16s; }
+.hero-text-css .hero-left > h1 { animation-name: heroFromLeft, letterPulse; animation-duration: 1.1s, 5s; animation-delay: .08s, 1.4s; animation-iteration-count: 1, 2; animation-direction: normal, alternate; animation-fill-mode: both, none; }
+
+/* After the intro (or on later visits) the name pulses twice, as before. */
+.js-motion .hero h1 { animation: letterPulse 5s ease-in-out 2 alternate; }
+
+/* ---- Tablet: hands across the top, groups side by side below -------------- */
+@media (max-width: 1179px) {
+  .hero { min-height: calc(100svh - 4.25rem); }
+  .hero-inner { padding-bottom: 5rem; }
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "hands hands" "left right";
+    align-items: start; align-content: center; row-gap: 1.25rem;
+  }
+  .hero-hands { grid-area: hands; min-height: clamp(220px, 34svh, 340px); }
+  .hero-left { grid-area: left; }
+  .hero-right { grid-area: right; justify-self: start; }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+}
+
+/* ---- Phones: hands, then left group, then right group --------------------- */
+@media (max-width: 767px) {
+  .hero-inner { padding-top: 3.25rem; padding-bottom: 5.5rem; }
+  .hero-copy { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hands" "left" "right"; row-gap: 1.5rem; }
+  .hero-hands { min-height: clamp(180px, 30svh, 260px); }
+  .hero h1 { font-size: clamp(2rem, 10.5vw, 3rem); }
+  .hero-right { max-width: none; }
+  .hero-hud { inset: .6rem; font-size: 9px; }
+  .hud-top-left { left: 1.2rem; }
+  .hud-top-right { right: 1.2rem; }
+  .hud-scale { display: none; }
+  .hero-credit { left: 1.6rem; bottom: 1.4rem; font-size: 9px; }
+  .hero-skip { right: 1.2rem; bottom: 1.1rem; }
+  .hero-group::before { inset: -1.5rem -1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage canvas { transition: none; }
+}

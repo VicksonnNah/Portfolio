@@ -163,18 +163,19 @@
   }
 
   function seed() {
-    const copyBox = relativeRect(copy.getBoundingClientRect());
+    // Keep clear of the two text groups and the hands between them.
+    const keepOut = [...copy.querySelectorAll('.hero-group, .hero-hands')].map((element) => relativeRect(element.getBoundingClientRect()));
     const bottom = visibleHeight();
     for (let i = 0; i < targetCount(); i++) {
       const r = baseRadius();
       let x = 0;
       let y = 0;
-      // Prefer open space beside the text; on narrow screens take what's free.
-      for (let attempt = 0; attempt < 12; attempt++) {
+      // Prefer open space; on narrow screens take what's free.
+      for (let attempt = 0; attempt < 14; attempt++) {
         x = random(r, W - r);
         y = random(r, bottom - r);
-        const insideCopy = x > copyBox.left - r && x < copyBox.right + r && y > copyBox.top - r && y < copyBox.bottom + r;
-        if (!insideCopy || W < 760 && attempt > 6) break;
+        const blocked = keepOut.some((box) => x > box.left - r && x < box.right + r && y > box.top - r && y < box.bottom + r);
+        if (!blocked || W < 760 && attempt > 6) break;
       }
       createAsteroid(x, y, r, 3);
     }
@@ -440,7 +441,7 @@
     hint.className = 'asteroid-hint';
     hint.setAttribute('aria-hidden', 'true');
     hint.innerHTML = 'Psst&hellip; try throwing an asteroid at my name <span>&#9732;</span>';
-    copy.append(hint);
+    (copy.querySelector('.hero-left') || copy).append(hint);
   }
   function dismissHint() {
     if (!hint) return;
@@ -687,7 +688,9 @@
     placeHitAreas();
     requestAnimationFrame(frame);
   }
+  let started = false;
   function updateRunning() {
+    if (!started) return;
     const shouldRun = visible && !document.hidden && !reduceMotion;
     if (shouldRun === running) return;
     running = shouldRun;
@@ -716,10 +719,20 @@
   document.addEventListener('visibilitychange', updateRunning);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateRunning(); }).observe(hero);
 
-  resize();
-  seed();
-  for (const a of asteroids) a.alpha = reduceMotion ? 1 : 0; // fade in on load
-  if (reduceMotion) draw(); // still asteroids, no interaction
-  lastSpawn = performance.now();
-  updateRunning();
+  function start() {
+    started = true;
+    resize();
+    seed();
+    for (const a of asteroids) a.alpha = reduceMotion ? 1 : 0; // fade in on load
+    if (reduceMotion) draw(); // still asteroids, no interaction
+    lastSpawn = performance.now();
+    updateRunning();
+  }
+  // While the hero intro plays (js/hero/hero.js) the asteroids wait, so they
+  // never cross the opening shot; they drift in once the scene settles.
+  if (document.documentElement.classList.contains('hero-intro')) {
+    document.addEventListener('hero:settled', start, { once: true });
+  } else {
+    start();
+  }
 })();

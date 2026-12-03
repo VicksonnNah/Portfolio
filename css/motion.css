@@ -1,6 +1,6 @@
 /* =========================================================================
    Motion layer: scroll reveals, parallax, comet cursor, page transitions,
-   hero entrance and asteroid styles. Everything here is progressive
+   and asteroid styles. Everything here is progressive
    enhancement: without JavaScript (no .js-motion on <html>) or with
    prefers-reduced-motion, content is shown as normal.
    ========================================================================= */
@@ -37,31 +37,17 @@
   .js-motion [data-reveal] { opacity: 1; translate: none; filter: none; }
 }
 
-/* ---- 2. Hero depth layers, comet cursor and entrance -------------------- */
-.hero-stars { position: absolute; z-index: 1; inset: -4%; width: 108%; height: 108%; pointer-events: none; opacity: .7; }
-.hero-scene-image, .hero-stars, .hero-copy { will-change: transform; }
+/* ---- 2. Hero depth layers and comet cursor ----------------------------- */
+/* The hero scene, its intro and the text entrance are in css/hero.css. */
+.hero-stage, .hero-group { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
-  .hero-scene-image, .hero-stars, .hero-copy { will-change: auto; }
+  .hero-stage, .hero-group { will-change: auto; }
 }
 
 /* The comet cursor (js/motion.js): one full-viewport canvas above the
    page that never takes the pointer. Created for mouse users only. */
 .comet-cursor { position: fixed; z-index: 50; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (prefers-reduced-motion: reduce), not all and (pointer: fine) { .comet-cursor { display: none; } }
-
-/* Staggered entrance for the Home hero: kicker, name, subtitle, text and
-   buttons. */
-@keyframes heroEnter {
-  from { opacity: 0; translate: 0 18px; }
-  to { opacity: 1; translate: 0 0; }
-}
-.js-motion .hero-copy > * { animation: heroEnter .8s var(--motion-ease) both; }
-.js-motion .hero-copy > :nth-child(1) { animation-delay: .1s; }
-.js-motion .hero-copy > h1 { animation-name: heroEnter, letterPulse; animation-duration: .9s, 5s; animation-delay: .35s, 1.2s; animation-iteration-count: 1, 2; animation-direction: normal, alternate; animation-timing-function: var(--motion-ease), ease-in-out; animation-fill-mode: both, none; }
-.js-motion .hero-copy > :nth-child(3) { animation-delay: .75s; }
-.js-motion .hero-copy > :nth-child(4) { animation-delay: .9s; }
-.js-motion .hero-copy > :nth-child(5) { animation-delay: 1.05s; }
-.js-motion .hero-copy > :nth-child(6) { animation-delay: 1.18s; }
 
 /* ---- 3. Page transitions (cross-document View Transitions) ------------- */
 /* Browsers without support simply navigate normally. Reduced motion: off. */
@@ -136,4 +122,3 @@
 }
 .asteroid-hint span { color: #67e8f9; }
 .asteroid-hint.is-dismissed { opacity: 0; translate: 0 6px; }
-.js-motion .hero-copy > .asteroid-hint:nth-child(7) { animation-delay: 1.6s; }
