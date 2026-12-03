@@ -587,12 +587,15 @@
     if (boxes) {
       for (const a of asteroids) {
         const isDragged = drag?.asteroid === a;
+        // A held rock re-arms once it is clear of the name, so each new
+        // swipe into the letters counts without letting go.
+        if (isDragged && !a.canHit && !boxes.some((box) => circleHitsRect(a.x, a.y, a.r * 0.8, box))) a.canHit = true;
         if (!a.canHit || !(a.thrown || isDragged) || a.hitCooldown > 0 || Math.hypot(a.vx, a.vy) < HIT_SPEED) continue;
         for (const box of boxes) {
           const contact = circleHitsRect(a.x, a.y, a.r * 0.8, box);
           if (!contact) continue;
           a.hitCooldown = 0.6;
-          a.canHit = false; // one hit per throw
+          a.canHit = false; // one hit per throw, or per swipe while held
           burst(contact.cx, contact.cy, 7, 'spark', a.vx * 0.2, a.vy * 0.2);
           if (!isDragged) {
             // Bounce off the letters.
