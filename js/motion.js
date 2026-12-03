@@ -28,8 +28,8 @@
     '.footer-inner', '.footer-copy',
   ].join(',');
 
-  const STAGGER_MS = 90;
-  const MAX_DELAY_MS = 540;
+  const STAGGER_MS = 70;
+  const MAX_DELAY_MS = 420;
   const REVEAL_DURATION_MS = 950;
 
   function reveal(element, delay) {
@@ -285,6 +285,28 @@
     window.addEventListener('blur', schedule);
   }
   setupCursorGlow();
+
+  // -------------------------------------------------------------------------
+  // 3. Page transitions. The CSS (@view-transition) does the work; this only
+  // shows the star-streak layer just before the old page is captured, so the
+  // streaks get their own snapshot to fling outward. Navigation itself is
+  // never intercepted.
+  // -------------------------------------------------------------------------
+  function setupWarp() {
+    if (reduceMotion) return;
+    const streaks = document.createElement('div');
+    streaks.className = 'warp-streaks';
+    streaks.setAttribute('aria-hidden', 'true');
+    document.body.append(streaks);
+    window.addEventListener('pageswap', (event) => {
+      if (!event.viewTransition) return;
+      root.classList.add('is-warping');
+      event.viewTransition.finished.finally(() => root.classList.remove('is-warping'));
+    });
+    // Coming back through the back/forward cache: make sure the layer is gone.
+    window.addEventListener('pageshow', () => root.classList.remove('is-warping'));
+  }
+  setupWarp();
 
   root.classList.add('motion-ready');
 })();
