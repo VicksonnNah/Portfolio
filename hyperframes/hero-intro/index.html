@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"showText","type":"boolean","label":"Show hero text (off: background only, for the site fallback)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- The site's hero intro (index.html), as a video. The scene, camera and
+         text timing come from the site's own modules (copied in by
+         sync-site.sh), so the reel and the live page match frame for frame. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Sora';
+        src: url('assets/fonts/Sora-latin.woff2') format('woff2');
+        font-weight: 100 800;
+        font-display: block;
+      }
+      :root {
+        --ground: #020617;
+        --cyan: #67e8f9;
+        --cyan-soft: #a5f3fc;
+        --violet: #c4b5fd;
+        --hud-ink: rgb(165 243 252 / 72%);
+        --hud-line: rgb(103 232 249 / 38%);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: Inter, sans-serif; color: #cbd5e1; }
+      #stage { position: absolute; inset: 0; }
+      #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 55%, rgb(2 6 23 / 55%) 100%); }
+
+      /* HUD, as on the site (css/hero.css) */
+      #hud { position: absolute; inset: 26px; color: var(--hud-ink); font: 500 13px/1.75 'IBM Plex Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+      .hud-bracket { position: absolute; width: 28px; height: 28px; border: 1px solid var(--hud-line); }
+      .hud-tl { top: 0; left: 0; border-right: 0; border-bottom: 0; transform-origin: 0 0; }
+      .hud-tr { top: 0; right: 0; border-left: 0; border-bottom: 0; transform-origin: 100% 0; }
+      .hud-bl { bottom: 0; left: 0; border-right: 0; border-top: 0; transform-origin: 0 100%; }
+      .hud-br { bottom: 0; right: 0; border-left: 0; border-top: 0; transform-origin: 100% 100%; }
+      .hud-block { position: absolute; top: 14px; }
+      .hud-top-left { left: 36px; }
+      .hud-top-right { right: 36px; text-align: right; }
+      .hud-bottom-left { top: auto; bottom: 14px; left: 36px; color: rgb(148 163 184 / 85%); }
+      .hud-line { white-space: nowrap; }
+      .hud-line b { color: #ecfeff; font-weight: 500; }
+
+      /* Hero copy, as on the site at 1920 wide */
+      #copy { position: absolute; left: 240px; right: 240px; top: 150px; bottom: 150px; display: grid; grid-template-columns: minmax(0, 1fr) 38% minmax(0, 1fr); align-items: center; gap: 36px; }
+      .hands-box { position: relative; align-self: stretch; }
+      .reticle { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border: 1px solid rgb(165 243 252 / 22%); border-radius: 50%; }
+      .group { position: relative; isolation: isolate; }
+      .group::before { content: ''; position: absolute; z-index: -1; inset: -48px -56px; background: radial-gradient(ellipse at 50% 50%, rgb(2 6 23 / 72%) 0%, rgb(2 6 23 / 45%) 45%, transparent 72%); }
+      .right { justify-self: end; max-width: 470px; }
+      .line { display: block; }
+      .kicker { color: var(--cyan); font: 600 14px/1 Inter, sans-serif; letter-spacing: .38em; margin-bottom: 18px; }
+      .name { font: 700 66px/1.05 Sora, sans-serif; letter-spacing: .035em; white-space: nowrap; }
+      .name span { display: inline-block; background: linear-gradient(100deg, #fff, var(--cyan-soft) 45%, var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 25px rgb(6 182 212 / 35%); }
+      .role { margin-top: 14px; color: #e2e8f0; font: 400 24px/1.45 Inter, sans-serif; }
+      .intro { color: #cbd5e1; font: 400 19px/1.75 Inter, sans-serif; }
+      .buttons, .social { display: flex; flex-wrap: wrap; gap: 14px; }
+      .buttons { margin-top: 28px; }
+      .social { margin-top: 18px; }
+      .btn { display: inline-flex; align-items: center; gap: 10px; padding: 18px 28px; border-radius: 9px; font: 600 15px/1 Sora, sans-serif; letter-spacing: .08em; }
+      .btn-primary { color: #020617; background: var(--cyan); box-shadow: 0 0 30px #22d3ee55; }
+      .btn-secondary { color: #e0f2fe; border: 1px solid #67e8f988; }
+      .pill { padding: 12px 22px; border: 1px solid #94a3b888; border-radius: 999px; color: #e2e8f0; background: #02061799; font: 500 16px/1 Inter, sans-serif; }
+      .pill.resume { border-color: #22d3ee99; color: #cffafe; }
+      .sector { position: absolute; right: 64px; bottom: 54px; text-align: right; font: 500 13px/2 Inter, sans-serif; letter-spacing: .2em; color: #94a3b8; }
+      .sector span { color: var(--cyan); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="14" data-track-index="0" data-layout-ignore>
+        <canvas id="scene-canvas" width="1920" height="1080"></canvas>
+        <div id="vignette"></div>
+      </div>
+
+      <div id="hud" class="clip" data-start="0" data-duration="14" data-track-index="1" data-layout-allow-overlap>
+        <span id="hud-b1" class="hud-bracket hud-tl"></span><span id="hud-b2" class="hud-bracket hud-tr"></span><span id="hud-b3" class="hud-bracket hud-bl"></span><span id="hud-b4" class="hud-bracket hud-br"></span>
+        <div class="hud-block hud-top-left">
+          <p id="hud-l1" class="hud-line">VN-PORTFOLIO // ORBIT 01</p>
+          <p id="hud-l2" class="hud-line">LAT 1.3521&deg; N&nbsp;&nbsp;LON 103.8198&deg; E</p>
+        </div>
+        <div class="hud-block hud-top-right">
+          <p id="hud-l3" class="hud-line">UTC <b id="hud-clock">08:24:00</b></p>
+        </div>
+        <div class="hud-block hud-bottom-left">
+          <p id="hud-l4" class="hud-line">Earth imagery: NASA</p>
+        </div>
+      </div>
+
+      <div id="copy" class="clip" data-start="0" data-duration="14" data-track-index="2" data-layout-allow-overlap>
+        <div class="group left">
+          <p id="t-kicker" class="line kicker">HELLO, I&rsquo;M</p>
+          <h1 id="t-name" class="line name"><span>Vickson Nah</span></h1>
+          <p id="t-role" class="line role">Full-Stack Developer&nbsp;&middot; DevOps&nbsp;&middot; IT&nbsp;Systems</p>
+        </div>
+        <div class="hands-box" id="hands-box"><span id="t-reticle" class="reticle"></span></div>
+        <div class="group right">
+          <p id="t-intro" class="line intro">I&rsquo;m a full-stack developer with a background in IT systems and networking, trained at Republic Polytechnic. I build web apps, automate how they are tested and deployed, and design interfaces people enjoy using.</p>
+          <div id="t-buttons" class="line buttons"><span class="btn btn-primary">View my work &rarr;</span><span class="btn btn-secondary">Get in touch</span></div>
+          <div id="t-social" class="line social"><span class="pill">GitHub &#8599;</span><span class="pill">LinkedIn &#8599;</span><span class="pill resume">&#8615; Download R&eacute;sum&eacute;</span></div>
+        </div>
+      </div>
+      <p id="t-sector" class="clip sector" data-start="0" data-duration="14" data-track-index="3">SECTOR 01 / SINGAPORE<br><span>BUILD &bull; SHIP &bull; DESIGN</span></p>
+    </div>
+
+    <script type="module">
+      import * as THREE from './assets/lib/three.module.min.js';
+      import { createHeroScene } from './assets/site/js/scene.js';
+      import { addTextIn, addHudIn } from './assets/site/js/text-timeline.js';
+
+      const vars = window.__hyperframes?.getVariables?.() || {};
+      const showText = vars.showText !== false;
+      if (!showText) {
+        // Background-only version: the site draws its own (real) text and HUD on top.
+        for (const id of ['hud', 'copy', 't-sector']) document.getElementById(id).style.opacity = '0';
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const tl = gsap.timeline({ paused: true });
+      addHudIn(tl, {
+        brackets: ['hud-b1', 'hud-b2', 'hud-b3', 'hud-b4'].map($),
+        lines: ['hud-l1', 'hud-l2', 'hud-l3', 'hud-l4'].map($),
+        reticle: $('t-reticle'),
+      });
+      addTextIn(tl, { left: ['t-kicker', 't-name', 't-role'].map($), right: ['t-intro', 't-buttons', 't-social'].map($) });
+      if (showText) tl.fromTo('#t-sector', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power3.out' }, 0.9);
+
+      // The 3D scene draws itself from timeline time on every seek.
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      const canvas = $('scene-canvas');
+      const stage = $('stage');
+      const handsBox = $('hands-box');
+      let scene = null;
+      window.__hf.buildReady.scene = createHeroScene(THREE, canvas, {
+        textureBase: 'assets/site/textures/',
+        quality: '2k',
+        pixelRatio: 1,
+        stars: 2600,
+        handPoints: 2600,
+        inlineHands: true,
+        preserveDrawingBuffer: true,
+        layout: () => {
+          const s = stage.getBoundingClientRect();
+          const h = handsBox.getBoundingClientRect();
+          return { width: s.width, height: s.height, hands: { x: h.left - s.left, y: h.top - s.top, w: h.width, h: h.height } };
+        },
+      }).then((s) => { scene = s; scene.renderAt(0); });
+      window.addEventListener('hf-seek', (e) => { scene?.renderAt(e.detail.time); });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines['main'] = tl;
+    </script>
+  </body>
+</html>

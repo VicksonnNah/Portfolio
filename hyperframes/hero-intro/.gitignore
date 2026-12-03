@@ -1,0 +1,6 @@
+node_modules/
+renders/
+.hyperframes/
+# Copied in by sync-site.sh from the site (js/hero, assets/hero) and the three.js CDN build
+assets/site/
+assets/lib/
