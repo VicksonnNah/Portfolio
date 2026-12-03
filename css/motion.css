@@ -1,5 +1,5 @@
 /* =========================================================================
-   Motion layer: scroll reveals, parallax, cursor glow, page transitions,
+   Motion layer: scroll reveals, parallax, comet cursor, page transitions,
    hero entrance and asteroid styles. Everything here is progressive
    enhancement: without JavaScript (no .js-motion on <html>) or with
    prefers-reduced-motion, content is shown as normal.
@@ -37,25 +37,17 @@
   .js-motion [data-reveal] { opacity: 1; translate: none; filter: none; }
 }
 
-/* ---- 2. Hero depth layers, cursor glow and entrance -------------------- */
+/* ---- 2. Hero depth layers, comet cursor and entrance -------------------- */
 .hero-stars { position: absolute; z-index: 1; inset: -4%; width: 108%; height: 108%; pointer-events: none; opacity: .7; }
 .hero-scene-image, .hero-stars, .hero-copy { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   .hero-scene-image, .hero-stars, .hero-copy { will-change: auto; }
 }
 
-/* The cursor spotlight. Positioned by transform only; its centre is the
-   pointer. Above the content but faint, and blended so it only lightens. */
-.cursor-glow {
-  position: fixed; z-index: 30; top: 0; left: 0;
-  width: 460px; height: 460px; margin: -230px 0 0 -230px;
-  border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgb(103 232 249 / 16%) 0%, rgb(196 181 253 / 9%) 38%, transparent 68%);
-  mix-blend-mode: screen; opacity: 0; transition: opacity .4s ease;
-  will-change: transform;
-}
-.cursor-glow.is-visible { opacity: 1; }
-@media not all and (pointer: fine) { .cursor-glow { display: none; } }
+/* The comet cursor (js/motion.js): one full-viewport canvas above the
+   page that never takes the pointer. Created for mouse users only. */
+.comet-cursor { position: fixed; z-index: 50; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce), not all and (pointer: fine) { .comet-cursor { display: none; } }
 
 /* Staggered entrance for the Home hero: kicker, name, subtitle, text and
    buttons. */

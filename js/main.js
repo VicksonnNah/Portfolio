@@ -1,4 +1,4 @@
-// The starfield background, hero parallax and cursor glow live in js/motion.js.
+// The starfield background, hero parallax and comet cursor live in js/motion.js.
 
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
