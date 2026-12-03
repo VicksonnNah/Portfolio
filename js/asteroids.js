@@ -315,6 +315,19 @@
     ], { duration: 420, easing: 'ease-out' });
   }
 
+  // The name's gradient (see .hero-name in styles.css): white, then #a5f3fc
+  // at 45%, then #c4b5fd. Returns the colour at position t (0 to 1).
+  const NAME_STOPS = [[0, [255, 255, 255]], [0.45, [165, 243, 252]], [1, [196, 181, 253]]];
+  function gradientColour(t) {
+    t = clamp(t, 0, 1);
+    let i = 0;
+    while (i < NAME_STOPS.length - 2 && t > NAME_STOPS[i + 1][0]) i++;
+    const [t0, from] = NAME_STOPS[i];
+    const [t1, to] = NAME_STOPS[i + 1];
+    const k = (t - t0) / (t1 - t0);
+    return `rgb(${from.map((value, c) => Math.round(value + (to[c] - value) * k)).join(' ')})`;
+  }
+
   function splitName() {
     window.clearTimeout(name.restoreTimer);
     const box = nameEl.getBoundingClientRect();
@@ -327,10 +340,12 @@
       return letter;
     });
     nameEl.classList.add('is-broken');
-    nameEl.style.setProperty('--name-w', `${box.width}px`);
-    nameEl.style.setProperty('--name-h', `${box.height}px`);
+    title.classList.add('name-is-broken');
     name.letters.forEach((letter, index) => {
-      letter.style.setProperty('--letter-x', `${letter.offsetLeft - nameEl.offsetLeft}px`);
+      // Each letter takes one solid colour from the name's gradient, picked at
+      // the letter's centre, so the broken name still reads as one gradient.
+      const centre = letter.offsetLeft - nameEl.offsetLeft + letter.offsetWidth / 2;
+      letter.style.color = gradientColour(centre / box.width);
       letter.style.setProperty('--bob-delay', `${(-index * 0.37).toFixed(2)}s`);
     });
     name.jitter = name.letters.map(() => ({ y: random(-1, 1), rotate: random(-1, 1) }));
@@ -374,8 +389,7 @@
     name.restoreTimer = window.setTimeout(() => {
       nameEl.textContent = NAME;
       nameEl.classList.remove('is-broken', 'is-reassembling');
-      nameEl.style.removeProperty('--name-w');
-      nameEl.style.removeProperty('--name-h');
+      title.classList.remove('name-is-broken');
       name.letters = [];
       name.broken = false;
     }, 1150);

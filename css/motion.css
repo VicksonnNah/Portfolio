@@ -123,18 +123,15 @@
 .asteroid-hit.is-off { pointer-events: none; }
 .asteroid-dragging, .asteroid-dragging * { cursor: grabbing !important; }
 
-/* The name: inline-block so it can shake; split into letters once broken. */
+/* The name: inline-block so it can shake; split into letters once broken.
+   While broken, neither the h1 nor the letters use background-clip: text.
+   Chrome paints a clipped background wrongly once the text inside it is
+   transformed (a garbled block of gradient near the first letters), so
+   each letter gets a solid colour from the gradient instead (asteroids.js). */
 .hero h1 .hero-name { display: inline-block; }
-.hero h1 .hero-name.is-broken { background: none; }
+.hero h1.name-is-broken, .hero h1 .hero-name.is-broken { background: none; }
 .name-letter {
   display: inline-block; white-space: pre;
-  /* One gradient across the whole name, offset per letter, so the broken
-     letters still read as one continuous gradient. */
-  background-image: linear-gradient(100deg, #fff, #a5f3fc 45%, #c4b5fd);
-  background-size: var(--name-w) var(--name-h);
-  background-position: calc(var(--letter-x) * -1) 0;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
   transition: transform .75s cubic-bezier(.2, .9, .25, 1.12);
 }
 .hero-name.is-scattered .name-letter { animation: letterBob 2.6s ease-in-out infinite alternate; animation-delay: var(--bob-delay, 0s); }
