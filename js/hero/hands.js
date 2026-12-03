@@ -20,7 +20,10 @@ const REACH_FROM = 15;      // cm each hand travels in during the entrance
 const TIP_RADIUS = 0.6;     // index fingertip radius (cm)
 const TOUCH_GAP = 0.18;     // cm left between the fingertips: the spark sits there
 const SPAN = 52;            // cm the pair covers, fitted to the layout's hands box
-const FOREARM_FADE = [0.09, 0.3]; // along-values over which the forearms fade in
+// Forearms fade in from nothing at the far end of their geometry (along 0,
+// x = -9 cm) to full at the wrist, squared so the tail falls off softly and
+// no end of the arm ever reads as a cut.
+const FOREARM_FADE = [0.0, 0.34];
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ramp = (a, b, x) => clamp01((x - a) / (b - a));
@@ -46,7 +49,8 @@ const LINE_VERT = /* glsl */ `
     }
     float front = uReveal - aAlong;
     vScan = exp(-pow(front / 0.022, 2.0)) * step(0.0, uReveal) * (1.0 - step(1.12, uReveal));
-    vAlpha = shade * smoothstep(uFade.x, uFade.y, aAlong) * smoothstep(-0.005, 0.05, front);
+    float fade = smoothstep(uFade.x, uFade.y, aAlong);
+    vAlpha = shade * fade * fade * smoothstep(-0.005, 0.05, front);
     gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
@@ -82,8 +86,8 @@ const POINT_VERT = /* glsl */ `
     pos += vec3(sin(uTime * 1.3 + ph), cos(uTime * 1.1 + ph * 1.3), sin(uTime * 0.9 + ph * 0.7)) * (0.55 * (1.0 - e) + 0.03);
     vec4 world = modelMatrix * vec4(pos, 1.0);
     float twinkle = 0.7 + 0.3 * sin(uTime * 2.2 + ph * 3.0);
-    vAlpha = smoothstep(0.0, 0.25, uProgress - aDelay * 0.3) * mix(1.0, 0.5, uSettle * e) * twinkle
-           * smoothstep(uFade.x, uFade.y, aAlong);
+    float fade = smoothstep(uFade.x, uFade.y, aAlong);
+    vAlpha = smoothstep(0.0, 0.25, uProgress - aDelay * 0.3) * mix(1.0, 0.5, uSettle * e) * twinkle * fade * fade;
     gl_Position = projectionMatrix * viewMatrix * world;
     gl_PointSize = aSize * uPixelRatio * (1.0 + (1.0 - e) * 0.6);
   }
@@ -294,16 +298,19 @@ function robotLines(THREE) {
   wrist.rotateZ(Math.PI / 2);
   wrist.scale(1, 1, 1.32);
   addEdges(wrist, new THREE.Matrix4().makeTranslation(-0.45, 0, 0.25), 40);
-  const arm = new THREE.CylinderGeometry(1.62, 1.74, 4.2, 8, 1);
-  arm.rotateY(Math.PI / 8);
-  arm.rotateZ(Math.PI / 2);
-  arm.scale(1, 1, 1.3);
-  addEdges(arm, new THREE.Matrix4().makeTranslation(-3.5, 0, 0.25), 10);
-  for (const x of [-2.6]) {
+  // The forearm: open edges (no end cap) running out to x = -9, where the
+  // fade reaches zero, so it dissolves instead of ending.
+  const armRadius = (x) => 1.62 + (-1.15 - x) * 0.025;
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) / 8 * Math.PI * 2;
+    const at = (x) => new THREE.Vector3(x, Math.cos(a) * armRadius(x), 0.25 + Math.sin(a) * armRadius(x) * 1.3);
+    addPolyline([at(-1.15), at(-5), at(-9)]);
+  }
+  for (const x of [-2.6, -4.6, -6.6]) {
     const ring = [];
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * Math.PI * 2;
-      const r = 1.7 + (x + 1.4) * -0.02;
+      const r = armRadius(x) + 0.06;
       ring.push(new THREE.Vector3(x, Math.cos(a) * r, 0.25 + Math.sin(a) * r * 1.3));
     }
     addPolyline(ring, true);
