@@ -1,0 +1,17 @@
+# Dev-only files: kept in the repo, never served by Vercel.
+# (Nothing here is loaded by the pages; css/tailwind.css, the built file, still deploys.)
+
+# HyperFrames project used to design and render the hero intro video
+hyperframes/
+
+# Tailwind source and config (the build output is css/tailwind.css)
+tailwind.config.js
+css/tailwind.input.css
+
+# Package manifests and notes
+package.json
+package-lock.json
+*.md
+
+# CI config
+.github/
