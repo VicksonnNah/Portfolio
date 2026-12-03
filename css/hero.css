@@ -184,6 +184,18 @@ html.hero-intro .hero h1 { transition: none; animation: none; }
   .hero-group::before { inset: -1.5rem -1.25rem; }
 }
 
+/* ---- Small phones: the planet sits behind the text, so each group gets a
+   full-width dark scrim (feathered top and bottom) instead of the soft pool.
+   Keeps body text at 4.5:1 or better over the brightest clouds. */
+@media (max-width: 640px) {
+  .hero-group::before {
+    inset: -1.25rem -1.5rem;
+    background: rgb(2 6 23 / 86%);
+    -webkit-mask: linear-gradient(to bottom, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+    mask: linear-gradient(to bottom, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-stage canvas { transition: none; }
 }
