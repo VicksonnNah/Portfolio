@@ -35,7 +35,7 @@ main section[id] { scroll-margin-top: 5.5rem; }
 .hero-social .resume-download { display: inline-flex; align-items: center; gap: .55rem; border-color: #22d3ee99; color: #cffafe; background: linear-gradient(135deg, #0f172be8, #0c2434d9); box-shadow: inset 0 1px #ffffff12, 0 0 14px #22d3ee1c; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .hero-social .resume-download svg { width: 1rem; height: 1rem; }
 .hero-social .resume-download:hover { border-color: #67e8f9; color: #ecfeff; background: linear-gradient(135deg, #123047f2, #083344e8); box-shadow: 0 0 22px #22d3ee66, inset 0 1px #ffffff20; transform: translateY(-3px); }
-.hero h1 { position: relative; z-index: 1; transition: transform .18s ease-out; letter-spacing: .035em; animation: letterPulse 5s ease-in-out infinite alternate; background: linear-gradient(100deg, #fff, #a5f3fc 45%, #c4b5fd); background-clip: text; -webkit-background-clip: text; color: transparent; text-shadow: 0 0 25px rgb(6 182 212 / 50%); filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .9)); }
+.hero h1 { position: relative; z-index: 1; transition: transform .18s ease-out; letter-spacing: .035em; animation: letterPulse 5s ease-in-out infinite alternate; color: transparent; text-shadow: 0 0 25px rgb(6 182 212 / 50%); filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .9)); }
 .hero-subtitle { text-shadow: 0 4px 12px rgba(0, 0, 0, .9), 0 0 25px rgb(6 182 212 / 50%); filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .9)); }
 @keyframes letterPulse { to { letter-spacing: .075em; } }
 .reveal { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 1.6s cubic-bezier(.22, .8, .3, 1), opacity .8s ease; }
@@ -389,7 +389,9 @@ body { overflow-x: hidden; }
 /* ---- Review fixes (Dec 2026) ---- */
 /* 6. "What I do" cards double as category links */
 
-/* 4. Hero name: gradient text */
+/* 4. Hero name: gradient text. Only the span is clipped, not the h1 as well:
+   a second clipped gradient on the h1 drew a stale, garbled copy of the name
+   while the hit flash moved the span (Chrome). */
 .hero h1 .hero-name { background: linear-gradient(100deg, #fff, #a5f3fc 45%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 @media (max-width: 760px) {
