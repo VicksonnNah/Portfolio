@@ -112,102 +112,166 @@ function makeWorkCard(project) {
 }
 
 // ---------------------------------------------------------------------------
-// Home page: featured project carousel.
+// Home page: featured projects marquee. One row of cards drifting right to
+// left and looping forever. It eases to a stop over a card, while a card has
+// keyboard focus and while a finger is on it (touch users can drag the row).
+// With reduced motion it is a normal row that scrolls by hand.
 // ---------------------------------------------------------------------------
-const carousel = document.getElementById('project-carousel');
-const track = document.getElementById('repos');
-const dots = document.getElementById('carousel-dots');
-if (carousel && track && dots && PROJECTS.length) {
+const marquee = document.getElementById('project-marquee');
+const marqueeTrack = document.getElementById('marquee-track');
+if (marquee && marqueeTrack && PROJECTS.length) {
+  const SPEED = 34;          // px per second
+  const EASE_TIME = 0.1;     // s; speed changes settle in about 3x this (~300 ms)
+  const TOUCH_RESUME = 2500; // ms after a finger lifts before drifting again
+  const CATEGORY_COLOURS = { web: '#67e8f9', ai: '#c4b5fd', devops: '#fcd34d', design: '#6ee7b7' };
   const featured = PROJECTS.filter((project) => project.featured);
-  const slides = [...featured, { id: '__all', name: 'See all my work', summary: `${PROJECTS.length} projects across ${CATEGORIES.length} categories.`, tools: [] }];
-  let active = 0;
-  let hovered = false;
-  let focused = false;
-  let pointerStartX = null;
-  let suppressClick = false;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  slides.forEach((project, index) => {
-    const slide = el('article', 'project-slide panel');
-    slide.setAttribute('role', 'group');
-    slide.setAttribute('aria-roledescription', 'slide');
-    slide.setAttribute('aria-label', `${index + 1} of ${slides.length}`);
-    const link = el('a', 'project-open');
-    if (project.id === '__all') {
-      link.href = 'portfolio.html';
-      const thumb = el('div', 'work-thumb work-thumb-graphic thumb-default');
-      thumb.append(el('strong', 'tech', 'All work'), el('span', 'thumb-sub', CATEGORIES.map((c) => c.label).join(' · ')));
-      link.append(thumb);
-    } else {
-      link.href = projectUrl(project);
-      link.append(makeThumb(project, index === 0));
+  function makeMarqueeCard(project, copy) {
+    const card = el('a', 'marquee-card');
+    card.href = projectUrl(project);
+    card.style.setProperty('--cat', CATEGORY_COLOURS[project.category] || '#67e8f9');
+    const media = el('div', 'marquee-media');
+    media.append(makeThumb(project));
+    const body = el('div', 'marquee-body');
+    body.append(el('p', 'marquee-cat', categoryLabel(project.category)));
+    body.append(el('h3', '', project.name));
+    body.append(el('p', 'marquee-summary', project.summary));
+    card.append(media, body);
+    if (copy) {
+      // Loop copies: seen and clickable, but screen readers and the Tab key
+      // only meet each project once.
+      card.setAttribute('aria-hidden', 'true');
+      card.tabIndex = -1;
     }
-    const copy = el('div', 'project-card-copy');
-    copy.append(el('p', 'tech project-language', project.id === '__all' ? 'PORTFOLIO' : categoryLabel(project.category)));
-    copy.append(el('h3', '', project.name));
-    copy.append(el('p', '', project.summary));
-    copy.append(el('span', 'project-read-more', project.id === '__all' ? 'Open portfolio →' : 'View case study →'));
-    link.append(copy);
-    link.addEventListener('click', (event) => {
-      if (suppressClick || !slide.classList.contains('slide-active')) {
-        event.preventDefault();
-        if (!suppressClick) { active = index; update(); }
-      }
-      suppressClick = false;
-    });
-    slide.append(link);
-    track.append(slide);
-
-    const dot = el('button', 'carousel-dot');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', `Show ${project.name}`);
-    dot.addEventListener('click', () => { active = index; update(); });
-    dots.append(dot);
-  });
-
-  function update() {
-    const count = slides.length;
-    const prev = (active - 1 + count) % count;
-    const next = (active + 1) % count;
-    [...track.children].forEach((slide, index) => {
-      slide.classList.remove('slide-active', 'slide-prev', 'slide-next', 'slide-hidden', 'slide-hidden-right');
-      const visible = index === active || index === prev || index === next;
-      if (index === active) slide.classList.add('slide-active');
-      else if (index === prev) slide.classList.add('slide-prev');
-      else if (index === next) slide.classList.add('slide-next');
-      else {
-        slide.classList.add('slide-hidden');
-        if ((index - active + count) % count < count / 2) slide.classList.add('slide-hidden-right');
-      }
-      slide.inert = !visible;
-      if (visible) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
-      const link = slide.querySelector('a');
-      if (link) link.tabIndex = index === active ? 0 : -1;
-    });
-    [...dots.children].forEach((dot, index) => dot.classList.toggle('is-active', index === active));
+    return card;
   }
-  const step = (direction) => { active = (active + direction + slides.length) % slides.length; update(); };
+  const addSet = (copy) => featured.forEach((project) => marqueeTrack.append(makeMarqueeCard(project, copy)));
 
-  carousel.querySelector('.carousel-prev')?.addEventListener('click', () => step(-1));
-  carousel.querySelector('.carousel-next')?.addEventListener('click', () => step(1));
-  carousel.addEventListener('mouseenter', () => { hovered = true; });
-  carousel.addEventListener('mouseleave', () => { hovered = false; });
-  carousel.addEventListener('focusin', () => { focused = true; });
-  carousel.addEventListener('focusout', (event) => { if (!carousel.contains(event.relatedTarget)) focused = false; });
-  carousel.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); step(-1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); step(1); }
-  });
-  carousel.addEventListener('pointerdown', (event) => { pointerStartX = event.pointerType === 'mouse' ? null : event.clientX; });
-  carousel.addEventListener('pointerup', (event) => {
-    if (pointerStartX === null) return;
-    const distance = event.clientX - pointerStartX;
-    if (Math.abs(distance) > 45) { suppressClick = true; step(distance < 0 ? 1 : -1); }
-    pointerStartX = null;
-  });
-  update();
-  window.setInterval(() => {
-    if (!hovered && !focused && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) step(1);
-  }, 5500);
+  if (still) {
+    marquee.classList.add('is-static');
+    addSet(false);
+  } else {
+    // Sets: [copy][originals][copy ...]. The row drifts through the
+    // originals and wraps by exactly one set width, so the loop never jumps.
+    addSet(true);
+    addSet(false);
+    addSet(true);
+    let setWidth = 0;
+    let offset = 0;
+    let speed = SPEED;
+    let hovered = false;
+    let focused = false;
+    let touching = false;
+    let resumeAt = 0;
+    let focusTarget = null;
+    let visible = true;
+    let frame = 0;
+    let last = 0;
+    let drag = null;
+    let suppressClick = false;
+
+    function measure() {
+      const cards = marqueeTrack.children;
+      setWidth = cards[featured.length].offsetLeft - cards[0].offsetLeft;
+      // Enough trailing copies to cover the widest view.
+      const sets = marqueeTrack.children.length / featured.length;
+      if (setWidth && (sets - 2) * setWidth < marquee.clientWidth) addSet(true);
+      if (!offset) offset = -setWidth;
+      wrap();
+    }
+    function wrap() {
+      if (!setWidth) return;
+      // Shift a glide target along with the row so it is not lost on a wrap.
+      while (offset <= -2 * setWidth) { offset += setWidth; if (focusTarget !== null) focusTarget += setWidth; }
+      while (offset > 0) { offset -= setWidth; if (focusTarget !== null) focusTarget -= setWidth; }
+    }
+    function render() { marqueeTrack.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`; }
+
+    function step(now) {
+      frame = 0;
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      const paused = hovered || focused || touching || now < resumeAt;
+      speed += ((paused ? 0 : SPEED) - speed) * (1 - Math.exp(-dt / EASE_TIME));
+      if (focusTarget !== null) {
+        offset += (focusTarget - offset) * (1 - Math.exp(-dt / 0.12));
+        if (Math.abs(focusTarget - offset) < 0.5) { offset = focusTarget; focusTarget = null; }
+      } else if (!drag) {
+        offset -= speed * dt;
+      }
+      wrap();
+      render();
+      if (visible && !document.hidden) frame = requestAnimationFrame(step);
+      else last = 0;
+    }
+    const start = () => { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(step); };
+
+    // Pause while the pointer is over any card (eased, not frozen).
+    marqueeTrack.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') hovered = !!event.target.closest('.marquee-card'); });
+    marquee.addEventListener('pointerleave', () => { hovered = false; });
+
+    // Keyboard: pause, and bring the focused card into view.
+    marquee.addEventListener('focusin', (event) => {
+      focused = true;
+      marquee.scrollLeft = 0; // the browser may scroll the clipped row itself; the transform does that job
+      const card = event.target.closest('.marquee-card');
+      if (!card) return;
+      const pad = Math.max(24, (marquee.clientWidth - card.offsetWidth) / 2);
+      focusTarget = Math.min(0, Math.max(-(marqueeTrack.scrollWidth - marquee.clientWidth), pad - card.offsetLeft));
+      start();
+    });
+    marquee.addEventListener('focusout', (event) => { if (!marquee.contains(event.relatedTarget)) focused = false; });
+
+    // Touch and pen: drag the row by hand, with a little momentum.
+    marquee.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      touching = true;
+      focusTarget = null;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, startOffset: offset, moved: 0, lastX: event.clientX, lastT: event.timeStamp, v: 0, horizontal: null };
+    });
+    marquee.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (drag.horizontal === null && Math.abs(dx) + Math.abs(dy) > 6) drag.horizontal = Math.abs(dx) > Math.abs(dy);
+      if (!drag.horizontal) return; // vertical swipe: let the page scroll
+      drag.moved = Math.max(drag.moved, Math.abs(dx));
+      offset = drag.startOffset + dx;
+      const dt = Math.max(1, event.timeStamp - drag.lastT);
+      drag.v = (event.clientX - drag.lastX) / dt; // px per ms
+      drag.lastX = event.clientX; drag.lastT = event.timeStamp;
+      wrap();
+      // Keep the start point consistent after a wrap.
+      drag.startOffset = offset - dx;
+      render();
+    });
+    const endDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved > 8) suppressClick = true;
+      // A flick carries on a little: aim ahead and let the focus easing glide there.
+      if (drag.horizontal && Math.abs(drag.v) > 0.2) focusTarget = offset + drag.v * 260;
+      drag = null;
+      touching = false;
+      resumeAt = performance.now() + TOUCH_RESUME;
+      start();
+    };
+    marquee.addEventListener('pointerup', endDrag);
+    marquee.addEventListener('pointercancel', endDrag);
+    marquee.addEventListener('click', (event) => {
+      if (suppressClick) { event.preventDefault(); suppressClick = false; }
+    }, true);
+
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; start(); }).observe(marquee);
+    document.addEventListener('visibilitychange', start);
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { const ratio = setWidth ? offset / setWidth : 0; measure(); offset = ratio * setWidth; wrap(); render(); }, 150); });
+    measure();
+    render();
+    // Card widths depend on web fonts; measure again once they have loaded.
+    document.fonts?.ready.then(() => { measure(); render(); });
+    start();
+  }
 }
 
 // Home page: category tiles with project counts.

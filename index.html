@@ -127,12 +127,10 @@
       <div class="mx-auto max-w-6xl">
         <p class="tech section-kicker">REPOSITORY DOCK</p><h2 id="featured-title" class="section-title">Featured Projects</h2>
         <p class="section-intro">A selection of my strongest work. Open a project to see the full case study.</p>
-        <div class="carousel panel" id="project-carousel" aria-roledescription="carousel" aria-label="Featured projects" tabindex="0">
-          <button class="carousel-control carousel-prev" type="button" aria-label="Previous project">&lt;</button>
-          <div class="carousel-viewport"><div id="repos" class="carousel-track" aria-live="polite"></div></div>
-          <button class="carousel-control carousel-next" type="button" aria-label="Next project">&gt;</button>
-          <div id="carousel-dots" class="carousel-dots"></div>
+        <div class="marquee" id="project-marquee" role="region" aria-label="Featured projects">
+          <div class="marquee-track" id="marquee-track"></div>
         </div>
+        <div class="marquee-cta"><a href="portfolio.html" class="cta-primary tech">View all projects <span aria-hidden="true">&rarr;</span></a></div>
       </div>
     </section>
 

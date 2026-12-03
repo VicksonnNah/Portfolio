@@ -1,6 +1,6 @@
 // Motion layer: scroll reveals, starfield depth, hero parallax, comet cursor
 // and the hero entrance. Loaded after main.js, so content that main.js
-// renders (portfolio sections, case study, carousel) already exists here.
+// renders (portfolio sections, case study, project marquee) already exists here.
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@
     'main .section-kicker', 'main .section-title', 'main .section-intro',
     'main section > div > p.tech', 'main section > div > h2', 'main section > div > h2 + p',
     // Home
-    '.what-card', '#project-carousel', '.game-shell', '.cta-band',
+    '.what-card', '#project-marquee', '.marquee-cta', '.game-shell', '.cta-band',
     // About
     '.profile-photo', '.about-lead', '.about-text', '.about-intro .hero-social',
     '.skill-group', '.tools-line', '.cert-card', '.quest', '#education article', '#community article',
@@ -36,7 +36,7 @@
     element.style.setProperty('--reveal-delay', `${delay}ms`);
     element.classList.add('is-revealing');
     // Once the reveal is over, drop every trace of it so the element's own
-    // transitions (hover lifts, carousel moves) behave exactly as before.
+    // transitions (hover lifts, marquee drift) behave exactly as before.
     window.setTimeout(() => {
       element.removeAttribute('data-reveal');
       element.classList.remove('is-revealing');
@@ -282,7 +282,7 @@
     const IDLE_STOP = 4000;       // ms without movement before the galaxy stops spinning
     const MAX_SPARKS = 140;
     const POINTS = 64;
-    const HOVER = 'a[href], button, [role="button"], summary, select, label[for], .asteroid-hit, .what-card, .work-card, .cert-card, .slide, .gallery-grid figure';
+    const HOVER = 'a[href], button, [role="button"], summary, select, label[for], .asteroid-hit, .what-card, .work-card, .cert-card, .marquee-card, .gallery-grid figure';
     const TEXT = 'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, [contenteditable=""], [contenteditable="true"]';
 
     // Tail colours from the head back: cyan-blue, violet, then pink/magenta.
