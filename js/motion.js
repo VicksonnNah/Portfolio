@@ -20,7 +20,7 @@
     // Portfolio
     '.work-filters', '.work-section-head', '.work-card',
     // Case study
-    '.breadcrumb', '.case-hero-copy > *', '.case-hero > .work-thumb', '.gallery-grid figure',
+    '.case-topbar', '.case-hero-copy > *', '.case-hero > .work-thumb', '.gallery-grid figure',
     '.case-section', '.pager-link',
     // Contact
     '.contact-item', '.contact-form',

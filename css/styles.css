@@ -260,7 +260,18 @@ a { color: inherit; }
 .work-card .project-tags span { padding: .25rem .55rem; font-size: .66rem; }
 
 /* Case study page */
-.breadcrumb { margin-bottom: 1.5rem; color: #94a3b8; font-size: .85rem; }
+.case-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; margin-bottom: 1.5rem; }
+.breadcrumb { color: #94a3b8; font-size: .85rem; }
+.back-button {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .95rem .5rem .7rem;
+  border: 1px solid #334155; border-radius: 999px; background: #0b1224; color: #cbd5e1;
+  font-size: .85rem; font-weight: 500; text-decoration: none;
+  transition: border-color .2s ease-out, color .2s ease-out, background-color .2s ease-out;
+}
+.back-button svg { width: 1rem; height: 1rem; transition: transform .2s ease-out; }
+.back-button:hover, .back-button:focus-visible { border-color: #67e8f9; color: #67e8f9; background: #0d1630; }
+.back-button:hover svg, .back-button:focus-visible svg { transform: translateX(-3px); }
+@media (prefers-reduced-motion: reduce) { .back-button:hover svg, .back-button:focus-visible svg { transform: none; } }
 .breadcrumb a { color: #a5f3fc; text-decoration: none; }
 .breadcrumb a:hover { text-decoration: underline; }
 .case-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }

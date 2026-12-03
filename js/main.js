@@ -71,6 +71,33 @@ function el(tag, className, text) {
   return node;
 }
 
+// A "Back" button for pages you go into (the case studies). Coming from
+// another page of this site it acts like the browser's back button, so you
+// land where you were (Home, or Portfolio at the same scroll position);
+// otherwise it is a plain link to the Portfolio page.
+function makeBackButton() {
+  const pages = { 'index.html': 'Home', '': 'Home', 'portfolio.html': 'Portfolio', 'about.html': 'About', 'contact.html': 'Contact' };
+  let from = null;
+  let fromPage = 'portfolio.html';
+  try {
+    const referrer = new URL(document.referrer);
+    const page = referrer.pathname.split('/').pop();
+    if (referrer.origin === location.origin && page in pages) { from = pages[page]; fromPage = page || 'index.html'; }
+  } catch { /* no referrer */ }
+  const back = el('a', 'back-button');
+  back.href = fromPage; // what a new tab (ctrl-click) or a no-history visit opens
+  back.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  back.append(el('span', '', `Back to ${from || 'Portfolio'}`));
+  if (from && history.length > 1) {
+    back.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // new tab etc.: follow the link
+      event.preventDefault();
+      history.back();
+    });
+  }
+  return back;
+}
+
 // A project's cover image, or a designed placeholder when there is no screenshot.
 function makeThumb(project, eager = false) {
   const thumb = el('div', `work-thumb${project.cover ? '' : ` work-thumb-graphic thumb-${project.theme || 'default'}`}`);
@@ -432,7 +459,9 @@ if (caseRoot) {
     section('Skills used', skills);
     if (project.references?.length) section('References', list(project.references));
 
-    caseRoot.append(crumb, hero);
+    const topbar = el('div', 'case-topbar');
+    topbar.append(makeBackButton(), crumb);
+    caseRoot.append(topbar, hero);
     if (project.gallery.length) {
       const gallery = el('section', 'case-gallery');
       gallery.setAttribute('aria-label', 'Screenshots');
