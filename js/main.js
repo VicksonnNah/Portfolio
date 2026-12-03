@@ -1,58 +1,8 @@
-// Animated starfield background.
-(() => {
-  const canvas = document.getElementById('stars');
-  if (!canvas) return;
-  const context = canvas.getContext('2d');
-  let width = 0;
-  let height = 0;
-  let ratio = 1;
-  let stars = [];
-
-  function resize() {
-    ratio = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    stars = Array.from({ length: Math.min(180, Math.floor(width * height / 7500)) }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 1.4 + 0.25,
-      speed: Math.random() * 0.26 + 0.04,
-      alpha: Math.random() * 0.7 + 0.2,
-    }));
-  }
-
-  function draw() {
-    context.clearRect(0, 0, width, height);
-    for (const star of stars) {
-      star.y -= star.speed;
-      if (star.y < 0) {
-        star.y = height;
-        star.x = Math.random() * width;
-      }
-      context.globalAlpha = star.alpha * (0.65 + 0.35 * Math.sin(Date.now() * 0.001 + star.x));
-      context.fillStyle = '#b9f5ff';
-      context.beginPath();
-      context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-      context.fill();
-    }
-    context.globalAlpha = 1;
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', resize);
-  resize();
-  draw();
-})();
+// The starfield background, hero parallax and cursor glow live in js/motion.js.
 
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
-// Cursor tilt and glow on the hero banner.
 const hero = document.querySelector('.hero');
 const heroTitle = hero?.querySelector('h1');
 // Build the hero name from glowing pixels, then disperse those pixels as the
@@ -135,26 +85,7 @@ if (hero && heroTitle && pixelCanvas && !reduceMotion) {
     buildPixels();
   });
 }
-if (hero && heroTitle) {
-  hero.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') return;
-    const bounds = hero.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    const rotateY = x * 8;
-    const rotateX = y * -6;
-    heroTitle.style.transform = `perspective(800px) rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
-    hero.style.setProperty('--scene-tilt-y', `${x * -1.4}deg`);
-    hero.style.setProperty('--scene-tilt-x', `${y * 1.1}deg`);
-    hero.style.setProperty('--mx', `${event.clientX - bounds.left}px`);
-    hero.style.setProperty('--my', `${event.clientY - bounds.top}px`);
-  });
-  hero.addEventListener('pointerleave', () => {
-    heroTitle.style.transform = '';
-    hero.style.removeProperty('--scene-tilt-x');
-    hero.style.removeProperty('--scene-tilt-y');
-  });
-}
+// The hero mouse tilt is now part of the depth parallax in js/motion.js.
 
 // Copy contact details.
 document.querySelectorAll('.copy').forEach((button) => {

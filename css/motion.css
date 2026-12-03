@@ -36,3 +36,40 @@
 @media (prefers-reduced-motion: reduce) {
   .js-motion [data-reveal] { opacity: 1; translate: none; filter: none; }
 }
+
+/* ---- 2. Hero depth layers, cursor glow and entrance -------------------- */
+.hero-stars { position: absolute; z-index: 1; inset: -4%; width: 108%; height: 108%; pointer-events: none; opacity: .7; }
+.hero-scene-image, .hero-stars, .hero-copy { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene-image, .hero-stars, .hero-copy { will-change: auto; }
+}
+
+/* The cursor spotlight. Positioned by transform only; its centre is the
+   pointer. Above the content but faint, and blended so it only lightens. */
+.cursor-glow {
+  position: fixed; z-index: 30; top: 0; left: 0;
+  width: 460px; height: 460px; margin: -230px 0 0 -230px;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgb(103 232 249 / 16%) 0%, rgb(196 181 253 / 9%) 38%, transparent 68%);
+  mix-blend-mode: screen; opacity: 0; transition: opacity .4s ease;
+  will-change: transform;
+}
+.cursor-glow.is-visible { opacity: 1; }
+@media not all and (pointer: fine) { .cursor-glow { display: none; } }
+
+/* Staggered entrance for the Home hero: kicker, then the name (formed by the
+   particle effect in main.js), subtitle, text and buttons. */
+@keyframes heroEnter {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.js-motion .hero-copy > :not(h1) { animation: heroEnter .8s var(--motion-ease) both; }
+.js-motion .hero-copy > :nth-child(1) { animation-delay: .1s; }
+.js-motion .hero-copy > :nth-child(3) { animation-delay: .75s; }
+.js-motion .hero-copy > :nth-child(4) { animation-delay: .9s; }
+.js-motion .hero-copy > :nth-child(5) { animation-delay: 1.05s; }
+.js-motion .hero-copy > :nth-child(6) { animation-delay: 1.18s; }
+
+/* The name's letter-spacing pulse runs while the particles form it, then
+   holds still: animating letter-spacing re-lays out the page every frame. */
+.hero h1.pixel-formed { animation-play-state: paused; }
