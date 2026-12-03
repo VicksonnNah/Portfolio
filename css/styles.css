@@ -248,9 +248,36 @@ a { color: inherit; }
 
 /* Home sections */
 .what-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
-.what-card { padding: 1.5rem; border-radius: 1rem; }
-.what-card h3 { margin: 0 0 .6rem; color: #e0f2fe; font-size: 1rem; }
-.what-card p { margin: 0; color: #cbd5e1; line-height: 1.7; font-size: .92rem; }
+/* "What I do": tall, quiet specimen cards. Marker, icon, dot, title, number,
+   two-line description and the project count, all centred. */
+.what-card {
+  --what-ink: #8c9af2; --what-ease: .25s ease-out;
+  position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  aspect-ratio: 3 / 4; padding: 1.4rem 1.25rem 1.5rem;
+  background: #0b1224; border: 1px solid #2a3650; border-radius: 3px;
+  color: inherit; text-decoration: none;
+  transition: transform var(--what-ease), border-color var(--what-ease), background-color var(--what-ease);
+}
+.what-marker { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #8c9af2a6; transition: transform var(--what-ease), border-top-color var(--what-ease); }
+.what-icon { width: 104px; height: 104px; margin: auto 0 0; color: var(--what-ink); transition: transform var(--what-ease), filter var(--what-ease), color var(--what-ease); }
+.what-dot { width: 4px; height: 4px; margin: 1.3rem 0 1.1rem; border-radius: 50%; background: #8c9af280; }
+.what-card h3 { margin: 0; color: #fff; font: 700 .85rem/1.4 var(--font-display); letter-spacing: .3em; text-transform: uppercase; text-wrap: balance; margin-right: -.3em; /* balance the trailing letter-space */ }
+.what-num { margin-top: .55rem; color: #fbbf24; font: 600 .78rem var(--font-display); letter-spacing: .12em; }
+.what-card p {
+  margin: .85rem 0 0; color: #94a3b8; font-size: .82rem; line-height: 1.55; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.what-link { margin-top: auto; padding-top: 1.2rem; color: #a5b4fc; font-size: .76rem; letter-spacing: .04em; transition: color var(--what-ease); }
+.what-card:hover, .what-card:focus-visible { border-color: #67e8f9; background-color: #0d1630; transform: translateY(-4px); }
+.what-card:hover .what-icon, .what-card:focus-visible .what-icon { transform: translateY(-4px); filter: drop-shadow(0 0 14px rgb(140 154 242 / 55%)); }
+.what-card:hover .what-marker, .what-card:focus-visible .what-marker { transform: translateY(3px); border-top-color: #67e8f9; }
+.what-card:hover .what-link, .what-card:focus-visible .what-link { color: #67e8f9; }
+.what-card:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .what-card:hover, .what-card:focus-visible,
+  .what-card:hover .what-icon, .what-card:focus-visible .what-icon,
+  .what-card:hover .what-marker, .what-card:focus-visible .what-marker { transform: none; }
+}
 .cta-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 2.5rem); }
 
 /* Carousel cards are now links to case-study pages */
@@ -434,11 +461,6 @@ body { overflow-x: hidden; }
 
 /* ---- Review fixes (Dec 2026) ---- */
 /* 6. "What I do" cards double as category links */
-.what-card { display: flex; flex-direction: column; gap: .2rem; text-decoration: none; border-top: 3px solid var(--cat, var(--cyan)); transition: transform .25s, border-color .25s, box-shadow .25s; }
-.what-card:hover { transform: translateY(-4px); border-color: var(--cat, var(--cyan)); box-shadow: 0 12px 36px #06b6d41f; }
-.what-card p { flex: 1; margin-bottom: .9rem; }
-.what-count { color: var(--cat, var(--cyan)); font: 600 .62rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
-.what-card.cat-web { --cat: #67e8f9; } .what-card.cat-ai { --cat: #c4b5fd; } .what-card.cat-devops { --cat: #fcd34d; } .what-card.cat-design { --cat: #6ee7b7; }
 
 /* 4. Hero name: gradient text */
 .hero h1 .hero-name { background: linear-gradient(100deg, #fff, #a5f3fc 45%, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -457,5 +479,13 @@ body { overflow-x: hidden; }
   .carousel-next { right: calc(50% - 3.4rem); }
   .section-pad { padding: 3.25rem 1.25rem; }
 }
-@media (max-width: 560px) { .what-grid { grid-template-columns: 1fr; } }
-.what-card h3 { margin-top: .5rem; }
+/* 4 across, the longest title takes two lines: give every title two lines,
+   text at the bottom, so titles, numbers and descriptions line up. */
+@media (min-width: 901px) { .what-card h3 { display: flex; align-items: flex-end; justify-content: center; min-height: 2.8em; } }
+@media (max-width: 900px) { .what-card { aspect-ratio: 4 / 5; } }
+@media (max-width: 560px) {
+  .what-grid { grid-template-columns: 1fr; }
+  .what-card { aspect-ratio: auto; padding: 1.2rem 1.25rem 1.3rem; }
+  .what-icon { width: 76px; height: 76px; margin-top: 1.1rem; }
+  .what-dot { margin: 1rem 0 .9rem; }
+}
