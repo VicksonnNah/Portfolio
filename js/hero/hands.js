@@ -19,7 +19,7 @@ const ROBOT_ANGLE = 0.16;   // the robotic hand slightly down
 const REACH_FROM = 15;      // cm each hand travels in during the entrance
 const TIP_RADIUS = 0.6;     // index fingertip radius (cm)
 const TOUCH_GAP = 0.18;     // cm left between the fingertips: the spark sits there
-const SPAN = 50;            // cm the pair covers, fitted to the layout's hands box
+const SPAN = 52;            // cm the pair covers, fitted to the layout's hands box
 const FOREARM_FADE = [0.09, 0.3]; // along-values over which the forearms fade in
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -294,12 +294,12 @@ function robotLines(THREE) {
   wrist.rotateZ(Math.PI / 2);
   wrist.scale(1, 1, 1.32);
   addEdges(wrist, new THREE.Matrix4().makeTranslation(-0.45, 0, 0.25), 40);
-  const arm = new THREE.CylinderGeometry(1.62, 1.8, 6.4, 8, 1);
+  const arm = new THREE.CylinderGeometry(1.62, 1.74, 4.2, 8, 1);
   arm.rotateY(Math.PI / 8);
   arm.rotateZ(Math.PI / 2);
   arm.scale(1, 1, 1.3);
-  addEdges(arm, new THREE.Matrix4().makeTranslation(-4.6, 0, 0.25), 10);
-  for (const x of [-2.6, -4.6]) {
+  addEdges(arm, new THREE.Matrix4().makeTranslation(-3.5, 0, 0.25), 10);
+  for (const x of [-2.6]) {
     const ring = [];
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * Math.PI * 2;
