@@ -301,12 +301,6 @@
   // ---- The name --------------------------------------------------------------
   const name = { hits: 0, broken: false, level: 0, letters: [], jitter: [], lastHit: 0, lastFlash: 0, timer: 0, restoreTimer: 0 };
 
-  function nameFormed() {
-    // Solid name visible: either the particle effect has finished forming it
-    // or the effect is not running at all.
-    return !title.classList.contains('pixel-active') || title.classList.contains('pixel-formed');
-  }
-
   function flashName() {
     const now = performance.now();
     if (now - name.lastFlash < FLASH_GAP) return;
@@ -452,7 +446,7 @@
       blockers = [...hero.querySelectorAll('a, button')].map((element) => relativeRect(element.getBoundingClientRect()));
     }
     const fast = asteroids.some((a) => a.thrown && Math.hypot(a.vx, a.vy) > HIT_SPEED) || drag;
-    const boxes = fast && nameFormed() ? nameBoxes() : null;
+    const boxes = fast ? nameBoxes() : null;
 
     // Dragged asteroid follows the pointer.
     if (drag) {

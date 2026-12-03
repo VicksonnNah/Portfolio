@@ -57,14 +57,15 @@
 .cursor-glow.is-visible { opacity: 1; }
 @media not all and (pointer: fine) { .cursor-glow { display: none; } }
 
-/* Staggered entrance for the Home hero: kicker, then the name (formed by the
-   particle effect in main.js), subtitle, text and buttons. */
+/* Staggered entrance for the Home hero: kicker, name, subtitle, text and
+   buttons. */
 @keyframes heroEnter {
   from { opacity: 0; translate: 0 18px; }
   to { opacity: 1; translate: 0 0; }
 }
-.js-motion .hero-copy > :not(h1) { animation: heroEnter .8s var(--motion-ease) both; }
+.js-motion .hero-copy > * { animation: heroEnter .8s var(--motion-ease) both; }
 .js-motion .hero-copy > :nth-child(1) { animation-delay: .1s; }
+.js-motion .hero-copy > h1 { animation-name: heroEnter, letterPulse; animation-duration: .9s, 5s; animation-delay: .35s, 1.2s; animation-iteration-count: 1, 2; animation-direction: normal, alternate; animation-timing-function: var(--motion-ease), ease-in-out; animation-fill-mode: both, none; }
 .js-motion .hero-copy > :nth-child(3) { animation-delay: .75s; }
 .js-motion .hero-copy > :nth-child(4) { animation-delay: .9s; }
 .js-motion .hero-copy > :nth-child(5) { animation-delay: 1.05s; }
@@ -108,9 +109,6 @@
   mask-image: radial-gradient(circle at 50% 50%, transparent 0 14%, #000 34%, rgb(0 0 0 / 60%) 60%, transparent 78%);
 }
 
-/* The name's letter-spacing pulse runs while the particles form it, then
-   holds still: animating letter-spacing re-lays out the page every frame. */
-.hero h1.pixel-formed { animation-play-state: paused; }
 
 /* ---- 4. Interactive asteroids (Home hero) ------------------------------ */
 /* The field sits above the hero text visually but never takes the pointer:
