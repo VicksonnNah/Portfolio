@@ -33,6 +33,9 @@
   const FLASH_GAP = 420;                       // ms; keeps flashes under 3 per second
   const RESPAWN_EVERY = 3500;                  // ms
   const EDGE_MARGIN = 28;                      // px the letters keep from the hero edges
+  const CLEARANCE = 24;                        // px new asteroids keep from text, buttons, HUD and nav
+  // What a new asteroid must not appear on top of.
+  const CONTENT = '.hero-group > *, .hero-hands, .hud-block, .hero-credit, .hero-sector';
 
   // ---- Layer setup ---------------------------------------------------------
   const field = document.createElement('div');
@@ -49,6 +52,7 @@
   let heroRect = hero.getBoundingClientRect();
   let blockers = [];          // hero buttons/links, in hero coordinates
   let lastBlockerRead = 0;
+  let nameShield = null;      // the name's box: drifting asteroids steer round it
   const asteroids = [];
   const particles = [];
   let drag = null;
@@ -162,23 +166,66 @@
     return clamp(window.innerHeight - Math.max(0, heroRect.top), 200, H);
   }
 
+  // Boxes (hero coordinates) of the text, buttons, HUD labels and the nav.
+  function contentBoxes() {
+    const elements = [...hero.querySelectorAll(CONTENT), document.querySelector('.site-nav')];
+    return elements
+      .filter((element) => element && element.getClientRects().length)
+      .map((element) => relativeRect(element.getBoundingClientRect()))
+      .filter((box) => box.right > box.left && box.bottom > box.top);
+  }
+
   function seed() {
-    // Keep clear of the two text groups and the hands between them.
-    const keepOut = [...copy.querySelectorAll('.hero-group, .hero-hands')].map((element) => relativeRect(element.getBoundingClientRect()));
+    // Only in open space, CLEARANCE px from any content. If the hero has no
+    // room left, leave the slot empty (respawns drift in from the edges).
+    const keepOut = contentBoxes();
     const bottom = visibleHeight();
+    const placed = [];
     for (let i = 0; i < targetCount(); i++) {
       const r = baseRadius();
-      let x = 0;
-      let y = 0;
-      // Prefer open space; on narrow screens take what's free.
-      for (let attempt = 0; attempt < 14; attempt++) {
-        x = random(r, W - r);
-        y = random(r, bottom - r);
-        const blocked = keepOut.some((box) => x > box.left - r && x < box.right + r && y > box.top - r && y < box.bottom + r);
-        if (!blocked || W < 760 && attempt > 6) break;
+      const reach = r * 1.1 + CLEARANCE; // the drawn rock (rough edge included) plus the clearance
+      for (let attempt = 0; attempt < 120; attempt++) {
+        // The part on screen first; then (phones) the rest of the hero.
+        const x = random(r, W - r);
+        const y = random(r, (attempt < 60 ? bottom : H) - r);
+        if (keepOut.some((box) => circleHitsRect(x, y, reach, box))) continue;
+        if (placed.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + r + 12)) continue;
+        createAsteroid(x, y, r, 3);
+        placed.push({ x, y, r });
+        break;
       }
-      createAsteroid(x, y, r, 3);
     }
+  }
+
+  // A drifting (not thrown or dragged) asteroid that reaches the name turns
+  // away from it, so only a deliberate throw ever covers the letters.
+  function steerOffName(a) {
+    if (!nameShield || a.thrown) return;
+    const reach = a.r * 1.1 + 6;
+    const contact = circleHitsRect(a.x, a.y, reach, nameShield);
+    if (!contact) return;
+    let nx = a.x - contact.cx;
+    let ny = a.y - contact.cy;
+    const length = Math.hypot(nx, ny);
+    if (length < 0.001) {
+      // Centre inside the box: leave by the nearest side.
+      const box = nameShield;
+      const exits = [[a.x - box.left, -1, 0], [box.right - a.x, 1, 0], [a.y - box.top, 0, -1], [box.bottom - a.y, 0, 1]];
+      exits.sort((p, q) => p[0] - q[0]);
+      [, nx, ny] = exits[0];
+    } else {
+      nx /= length; ny /= length;
+    }
+    a.x = contact.cx + nx * reach;
+    a.y = contact.cy + ny * reach;
+    const reflect = (v) => {
+      const along = v.x * nx + v.y * ny;
+      if (along < 0) { v.x -= 2 * along * nx; v.y -= 2 * along * ny; }
+    };
+    const velocity = { x: a.vx, y: a.vy };
+    reflect(velocity);
+    a.vx = velocity.x; a.vy = velocity.y;
+    reflect(a.drift);
   }
 
   // ---- Hit areas (the only parts of the field that take the pointer) ------
@@ -459,6 +506,11 @@
     if (now - lastBlockerRead > 400) {
       lastBlockerRead = now;
       blockers = [...hero.querySelectorAll('a, button')].map((element) => relativeRect(element.getBoundingClientRect()));
+      const parts = nameBoxes();
+      nameShield = parts.length ? {
+        left: Math.min(...parts.map((b) => b.left)), top: Math.min(...parts.map((b) => b.top)),
+        right: Math.max(...parts.map((b) => b.right)), bottom: Math.max(...parts.map((b) => b.bottom)),
+      } : null;
     }
     const fast = asteroids.some((a) => a.thrown && Math.hypot(a.vx, a.vy) > HIT_SPEED) || drag;
     const boxes = fast ? nameBoxes() : null;
@@ -490,6 +542,7 @@
       a.x += a.vx * dt;
       a.y += a.vy * dt;
       if (a.thrown && Math.hypot(a.vx, a.vy) < Math.hypot(a.drift.x, a.drift.y) * 1.6) a.thrown = false;
+      steerOffName(a);
       // Wrap around the edges once fully out of view.
       const pad = a.r * 1.8;
       if (a.x < -pad) a.x = W + pad; else if (a.x > W + pad) a.x = -pad;
@@ -719,7 +772,22 @@
   document.addEventListener('visibilitychange', updateRunning);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateRunning(); }).observe(hero);
 
-  function start() {
+  // Seed only once the text sits where it will stay: web fonts loaded and
+  // any slide-in (the CSS fallback) finished, so the clearance is measured
+  // against the final boxes.
+  function textSettled() {
+    const slideIns = document.getAnimations?.().filter((animation) =>
+      /^heroFrom/.test(animation.animationName || '') && hero.contains(animation.effect?.target)) || [];
+    const loaded = document.readyState === 'complete' ? Promise.resolve()
+      : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+    const fonts = loaded.then(() => document.fonts?.ready);
+    const done = Promise.all([fonts, ...slideIns.map((animation) => animation.finished.catch(() => {}))]);
+    return Promise.race([done, new Promise((resolve) => window.setTimeout(resolve, 2500))])
+      .then(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+  }
+
+  async function start() {
+    await textSettled();
     started = true;
     resize();
     seed();
