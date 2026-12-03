@@ -68,11 +68,17 @@ function init() {
     }, delay);
   }
 
+  // The still under the scene (hidden by html.hero-scene while the scene
+  // loads): shown whenever the scene can't run, fails or is slow.
+  const showPoster = () => root.classList.remove('hero-scene');
+
   if (lowEnd) {
+    showPoster();
     if (intro) cssText();
     return;
   }
   if (!hasWebGL()) {
+    showPoster();
     if (intro) playVideo();
     return;
   }
@@ -117,6 +123,8 @@ function init() {
 
   // Wait for the first paint, then fetch the 3D code.
   const loading = new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))).then(load);
+  const posterTimer = window.setTimeout(showPoster, LOAD_TIMEOUT);
+  loading.then(() => window.clearTimeout(posterTimer), showPoster);
 
   if (intro && !reduce) {
     const timer = window.setTimeout(() => { intro = false; cssText(); }, LOAD_TIMEOUT);
@@ -240,7 +248,7 @@ function init() {
   });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || scene) return;
-    load().then(({ scene: s }) => { scene = s; showSettled(); }).catch(() => canvas?.remove());
+    load().then(({ scene: s }) => { scene = s; showSettled(); }).catch(() => { canvas?.remove(); showPoster(); });
   });
 
   // ---- No WebGL: the rendered intro video, text in CSS on the same beat --------

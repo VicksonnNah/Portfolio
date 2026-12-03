@@ -138,6 +138,10 @@
 .hero-intro .hero-reticle,
 .hero-intro .hero-credit { opacity: 0; }
 .hero-intro .hero-poster { opacity: 0; }
+/* html.hero-scene: the live scene is on its way. The still is framed for one
+   screen size, so it would jump when the scene fades in; keep the stage dark
+   instead. hero.js shows the still if the scene fails or is slow. */
+.hero-scene .hero-poster { opacity: 0; }
 html.hero-intro .hero h1 { transition: none; animation: none; }
 
 /* Fallback slide-in (CSS only): used when the scene or GSAP can't run, or

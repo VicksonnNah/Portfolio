@@ -26,8 +26,9 @@
   <!-- Home hero intro: plays once per browser session. Not with reduced
        motion, data saver, 2G or a very low-end device. The text is hidden
        only once this runs, and shown again by a CSS fallback if the intro
-       script never starts. -->
-  <script>(function(d){try{var c=navigator.connection||{},n=navigator,low=c.saveData||/2g/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(matchMedia('(prefers-reduced-motion: reduce)').matches||low||sessionStorage.getItem('hero-intro-played'))return;sessionStorage.setItem('hero-intro-played','1');d.classList.add('hero-intro');setTimeout(function(){if(!window.__heroIntroStarted&&d.classList.contains('hero-intro')){d.classList.remove('hero-intro');d.classList.add('hero-text-css')}},6000)}catch(e){}})(document.documentElement)</script>
+       script never starts. hero-scene: the live scene will draw the hero, so
+       the still (framed for one screen size) stays hidden rather than jump. -->
+  <script>(function(d){try{var c=navigator.connection||{},n=navigator,low=c.saveData||/2g/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2);if(!low&&window.WebGLRenderingContext){d.classList.add('hero-scene');setTimeout(function(){if(!window.__heroIntroStarted)d.classList.remove('hero-scene')},6000)}if(matchMedia('(prefers-reduced-motion: reduce)').matches||low||sessionStorage.getItem('hero-intro-played'))return;sessionStorage.setItem('hero-intro-played','1');d.classList.add('hero-intro');setTimeout(function(){if(!window.__heroIntroStarted&&d.classList.contains('hero-intro')){d.classList.remove('hero-intro');d.classList.add('hero-text-css')}},6000)}catch(e){}})(document.documentElement)</script>
   <script>(function(d){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-motion');setTimeout(function(){d.classList.add('motion-ready')},2500)})(document.documentElement)</script>
 </head>
 <body class="overflow-x-hidden page-home">
